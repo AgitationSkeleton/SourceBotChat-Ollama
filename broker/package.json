@@ -1,0 +1,12 @@
+{
+  "name": "vios-source-botchat",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local, sandboxed Ollama broker for SourceMod bot dialogue",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,122 @@
+{
+ "source": "TF2 Classic/Classified closecaption_english.txt (local install), Civilian voice concepts",
+ "classes": {
+  "civilian": {
+   "ACTIVATECHARGE": [
+    "Activate the charge!",
+    "Make me a God, Doctor!",
+    "Activate the charge, Doctor!",
+    "Übercharge me! Now!"
+   ],
+   "BATTLECRY": [
+    "Let's get to the fun part.",
+    "Let's teach 'em a lesson!",
+    "They shall fall!",
+    "Good day, my underpaid men!"
+   ],
+   "CHEERS": [
+    "Marvelous, isn't it?",
+    "Well done.",
+    "Nice."
+   ],
+   "CLOAKEDSPY": [
+    "Spy!"
+   ],
+   "GO": [
+    "Could you all please hurry up?",
+    "Hurry it up, would you?",
+    "Go, go, go!",
+    "Full steam ahead!"
+   ],
+   "GOODJOB": [
+    "Ah, earning that minimum wage of $0.75 an hour - I see!",
+    "Excellent work!",
+    "Well done. Finally, a decision that I won't regret!",
+    "Excellent job! I'll make sure to pay you extra."
+   ],
+   "LEFT": [
+    "Left!",
+    "Ah - go left!",
+    "To the left."
+   ],
+   "RIGHT": [
+    "To the right.",
+    "Go to the right!",
+    "Right!"
+   ],
+   "HELP": [
+    "Help! That is an order!",
+    "Help me!",
+    "Oh - please, help me!"
+   ],
+   "INCOMING": [
+    "Incoming!",
+    "Incoming...!"
+   ],
+   "JEERS": [
+    "Ah, truly all of my associates are dim-witted.",
+    "I expected much better from all of you.",
+    "What are we going to do!?",
+    "Oh, certainly not a good sign!"
+   ],
+   "MEDIC": [
+    "Doctor!",
+    "Medic!",
+    "Doctor."
+   ],
+   "MOVEUP": [
+    "Move the gear up!",
+    "Move the gear up.",
+    "Move your equipment!"
+   ],
+   "DISPENSERHERE": [
+    "Ah - place a Dispenser here!"
+   ],
+   "SENTRYHERE": [
+    "Place a Sentry here."
+   ],
+   "TELEPORTERHERE": [
+    "Place a Teleporter here."
+   ],
+   "NEGATIVE": [
+    "So much for staying alive.",
+    "This isn't what I'm paying for!",
+    "Oh, marvelous.",
+    "Tedious. Is that all you've got for me?"
+   ],
+   "NICESHOT": [
+    "Great shot!",
+    "You make a fine marksman.",
+    "Right between the eyes, eh? Hoho!"
+   ],
+   "NO": [
+    "No!",
+    "No.",
+    "Never.",
+    "Uh, no."
+   ],
+   "POSITIVE": [
+    "Charming.",
+    "Perfect.",
+    "I may not be wasting my money after all!"
+   ],
+   "SENTRYAHEAD": [
+    "Sen-try!",
+    "Sentry ahead!",
+    "There's a Sentry over there!"
+   ],
+   "THANKS": [
+    "Many thanks.",
+    "Jolly good.",
+    "Appreciated, sir.",
+    "Thank you!"
+   ],
+   "YES": [
+    "Yes?",
+    "Absolutely.",
+    "Of course.",
+    "Absolutely!"
+   ]
+  }
+ }
+}

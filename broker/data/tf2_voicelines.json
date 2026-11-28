@@ -1,0 +1,1062 @@
+{
+  "source": "Team Fortress Wiki <Class>_voice_commands pages (CC BY-NC-SA 3.0), retrieved 2026-11-28",
+  "menu": {
+    "0": [
+      "MEDIC!",
+      "Thanks!",
+      "Go! Go! Go!",
+      "Move Up!",
+      "Go Left",
+      "Go Right",
+      "Yes",
+      "No",
+      "Pass To Me!"
+    ],
+    "1": [
+      "Incoming",
+      "Spy!",
+      "Sentry Ahead!",
+      "Teleporter Here",
+      "Dispenser Here",
+      "Sentry Here",
+      "Activate Charge!",
+      "MEDIC: ÜberCharge Ready",
+      "Pass To Me!"
+    ],
+    "2": [
+      "Help!",
+      "Battle Cry",
+      "Cheers",
+      "Jeers",
+      "Positive",
+      "Negative",
+      "Nice Shot",
+      "Good Job"
+    ]
+  },
+  "classes": {
+    "scout": {
+      "0_0": [
+        "Medic!",
+        "MEDIC!",
+        "Doc! Come on man!",
+        "C'mon Doc, follow me."
+      ],
+      "0_1": [
+        "Thanks, pally!",
+        "Yeah, yeah, thanks!",
+        "Way to go, pally!",
+        "We got 'em, we got 'em!"
+      ],
+      "0_2": [
+        "Let's go, let's go, let's go!",
+        "Let's go!",
+        "Go go go!",
+        "Would you just let's go?"
+      ],
+      "0_3": [
+        "Move it up, move it up!",
+        "Come on, move it up!",
+        "Let's move it up!"
+      ],
+      "0_4": [
+        "Alright, go left!",
+        "To the left!",
+        "Left left left!"
+      ],
+      "0_5": [
+        "Go right!",
+        "Yeah, let's go to the right!",
+        "Right right right!"
+      ],
+      "0_6": [
+        "Yeah!",
+        "Yeah, gotcha!",
+        "Gotcha!"
+      ],
+      "0_7": [
+        "Uh, no.",
+        "No!",
+        "No way!"
+      ],
+      "1_0": [
+        "Incoming!",
+        "Yo, incoming!"
+      ],
+      "1_1": [
+        "Yeah, there's a Spy over there!",
+        "Spy!",
+        "There's a Spy over here!",
+        "We got a Spy!"
+      ],
+      "1_2": [
+        "Sentry ahead!",
+        "Sentry up there!",
+        "They got a Sentry up there!"
+      ],
+      "1_3": [
+        "Need a Teleporter here."
+      ],
+      "1_4": [
+        "Need a Dispenser here."
+      ],
+      "1_5": [
+        "Need a Sentry here."
+      ],
+      "1_6": [
+        "Hit it, Doc!",
+        "Come on, Doc, do it!",
+        "Do it, Doc, do it!"
+      ],
+      "2_0": [
+        "Help!",
+        "Yo, a little help here?",
+        "Uhh... little help?",
+        "I'm dying here!"
+      ],
+      "2_1": [
+        "Play ball!",
+        "Let's get 'em!",
+        "Eat my dust!",
+        "Wohoooo!"
+      ],
+      "2_2": [
+        "YES!",
+        "I did it!",
+        "Wohohoo!",
+        "Sweet!"
+      ],
+      "2_3": [
+        "Booooo!",
+        "Frickin' unbelievable!",
+        "This did not just happen!",
+        "This sucks on ice."
+      ],
+      "2_4": [
+        "Ha ha ha... yeah...",
+        "Alright!",
+        "Yo, we're on fire!",
+        "Woo!"
+      ],
+      "2_5": [
+        "Ugh!",
+        "We are screwed!",
+        "Stupid, stupid, stupid!",
+        "Augh..!"
+      ],
+      "2_6": [
+        "Nice shot!",
+        "Hey, nice shootin' there!",
+        "Way ta go, slugger!"
+      ],
+      "2_7": [
+        "'Atta boy!",
+        "That's what I'm talking about!",
+        "Dat was all you!",
+        "Alright, yeah, that's- naw, that's a pretty good job."
+      ]
+    },
+    "soldier": {
+      "0_0": [
+        "Medic!",
+        "MEDIC!",
+        "C'mere, sweetheart...",
+        "C'mere, sister."
+      ],
+      "0_1": [
+        "Thanks!",
+        "Thanks, soldier."
+      ],
+      "0_2": [
+        "Go go go, charge!",
+        "Move out!",
+        "Let's go!"
+      ],
+      "0_3": [
+        "Move up!",
+        "Gear forward!",
+        "Move up, move up, move up!"
+      ],
+      "0_4": [
+        "Flaaaank left!",
+        "Left face!",
+        "He-leeeeft housh!"
+      ],
+      "0_5": [
+        "Right face!",
+        "Flaaank right!",
+        "Uh-riiiight hoosh!"
+      ],
+      "0_6": [
+        "Yeah...",
+        "Yes!",
+        "Affirmative!",
+        "Sir, yes, Sir!"
+      ],
+      "0_7": [
+        "No, Sir!",
+        "Negatory!",
+        "No!"
+      ],
+      "1_0": [
+        "Incoming!"
+      ],
+      "1_1": [
+        "Boys, we have a traitor!",
+        "Spy in our midst, men!",
+        "Spy!",
+        "That Scout is a Spy!"
+      ],
+      "1_2": [
+        "Sentry forward!",
+        "Alert! Sentry ahead!",
+        "Sentry ahead!"
+      ],
+      "1_3": [
+        "Deploy a Teleporter here!"
+      ],
+      "1_4": [
+        "Deploy a Dispenser here!"
+      ],
+      "1_5": [
+        "Deploy a Sentry here!"
+      ],
+      "1_6": [
+        "Hit it, Doc!",
+        "Let's go, Doc!",
+        "Ready for that charge, Doc!"
+      ],
+      "2_0": [
+        "I need some help!",
+        "Need some help here!",
+        "Heeeeelp!",
+        "We need to defend this point!"
+      ],
+      "2_1": [
+        "Charge!",
+        "Forward!",
+        "Give 'em hell boys!",
+        "Last one alive, lock the door!"
+      ],
+      "2_2": [
+        "Today is a good day!",
+        "You've done me proud, boys!",
+        "Everyone of you deserves a medal!",
+        "The worm has turned, gentlemen!"
+      ],
+      "2_3": [
+        "Boooooo...",
+        "Each and every one of you has failed.",
+        "Are you all trying for a Section 8?",
+        "Which of you numbnuts let us down?"
+      ],
+      "2_4": [
+        "Hoo.. ah!",
+        "Oh yeah.",
+        "Okay!",
+        "Roger that!"
+      ],
+      "2_5": [
+        "Hell, men.",
+        "No...!",
+        "Dammit boys.",
+        "Dauggh no!"
+      ],
+      "2_6": [
+        "Nice shot!",
+        "Fine shooting!",
+        "Outstanding shot!"
+      ],
+      "2_7": [
+        "Good work.",
+        "Outstanding!",
+        "Nice work."
+      ]
+    },
+    "pyro": {
+      "0_0": [
+        "Mhdrrk!"
+      ],
+      "0_1": [
+        "Phhnk yuh.",
+        "Phnks phr thh hhnh!."
+      ],
+      "0_2": [
+        "Gho gho gho!"
+      ],
+      "0_3": [
+        "Oove! Oove up! Oove up!"
+      ],
+      "0_4": [
+        "Thh thh hrrm!!"
+      ],
+      "0_5": [
+        "Oooh la ruuh!"
+      ],
+      "0_6": [
+        "Uh-huh."
+      ],
+      "0_7": [
+        "Nho."
+      ],
+      "1_0": [
+        "Khamahh!"
+      ],
+      "1_1": [
+        "The hrmrh ivh a phpy!!"
+      ],
+      "1_2": [
+        "Sphenty ahefv!"
+      ],
+      "1_3": [
+        "Phudda Teddapudda heah!"
+      ],
+      "1_4": [
+        "Phudda Dipenza heah!"
+      ],
+      "1_5": [
+        "Pudda Sfenty heah!"
+      ],
+      "1_6": [
+        "Hudda hudda huh!"
+      ],
+      "2_0": [
+        "Heelp mfe!",
+        "Helfp ee defen!",
+        "Helfp ee cafpter!",
+        "Mrh! Hrt hr nha phrnt yrh mrprph!"
+      ],
+      "2_1": [
+        "Khamaahh!",
+        "Hudda hudda huh!",
+        "Mhhph mh mh mhhp mh mhp mhpph mhhpp!",
+        "Mmmphya harrgh mrgha hrghgph."
+      ],
+      "2_2": [
+        "Fhanks a lah!"
+      ],
+      "2_3": [
+        "Bvoooh!",
+        "Yahf fvaorarh!"
+      ],
+      "2_4": [
+        "Exfellend!"
+      ],
+      "2_5": [
+        "Eeuaghafvada..."
+      ],
+      "2_6": [
+        "Phice fah."
+      ],
+      "2_7": [
+        "Gvuuh jovhh."
+      ]
+    },
+    "demoman": {
+      "0_0": [
+        "Medic!",
+        "Meeediiic!"
+      ],
+      "0_1": [
+        "Thanks, mate!",
+        "Aye, thanks!",
+        "We did it, mate!",
+        "I didn't need yer help, ya know."
+      ],
+      "0_2": [
+        "GO!",
+        "Move it, lads!",
+        "Get going!"
+      ],
+      "0_3": [
+        "Move the gear up, lads!",
+        "MOVE THAT GEAR UP!",
+        "Move that kit up!"
+      ],
+      "0_4": [
+        "Head left!",
+        "Go left!",
+        "To the left!"
+      ],
+      "0_5": [
+        "Head right!",
+        "Go right!",
+        "To the right!"
+      ],
+      "0_6": [
+        "Aye!",
+        "Yah!",
+        "Yes."
+      ],
+      "0_7": [
+        "No!",
+        "Nah.",
+        "Ach, nooooo!"
+      ],
+      "1_0": [
+        "Incoming.",
+        "Incoming!",
+        "Iincoomiing!"
+      ],
+      "1_1": [
+        "Bloody SPY!",
+        "Spy around here!",
+        "SPY!",
+        "That Scout's a bloody Spy!"
+      ],
+      "1_2": [
+        "Sentry ahead!",
+        "Sentry comin' up!",
+        "Sentry up ahead!"
+      ],
+      "1_3": [
+        "Need a Teleporter here!"
+      ],
+      "1_4": [
+        "Need a Dispenser here!"
+      ],
+      "1_5": [
+        "Need a Sentry here!"
+      ],
+      "1_6": [
+        "Hit it, doc!",
+        "Charge it, doc!",
+        "Go on then, doc!"
+      ],
+      "2_0": [
+        "HEEELP!",
+        "Help me!",
+        "Aye, give us a hand!",
+        "I can't hold them off alone heeere!"
+      ],
+      "2_1": [
+        "Freeeedooooom!",
+        "Have at 'em, lads!",
+        "Get 'am, boyos!",
+        "Kill 'em aall!"
+      ],
+      "2_2": [
+        "We, did it...",
+        "I love... every... single... one of ye... not you.",
+        "Imagine if I hadn't been drunk!",
+        "We did it, hehah!"
+      ],
+      "2_3": [
+        "Boooooooo!",
+        "Hsssssss!",
+        "I'm drunk - you don't have an excuse!",
+        "I feel like every bone in me body's broke!"
+      ],
+      "2_4": [
+        "Bloody brilliant!",
+        "Well, alright!",
+        "That's the spirit!",
+        "Ah, that's the stuff!"
+      ],
+      "2_5": [
+        "Oh, me mother Tilly.",
+        "Eh.",
+        "ACH!",
+        "Bloody hell!"
+      ],
+      "2_6": [
+        "Good shot, lad!",
+        "Good shot, man!",
+        "Nice shot, man!"
+      ],
+      "2_7": [
+        "Cheers, mate!",
+        "You're doing good, lad!"
+      ]
+    },
+    "heavy": {
+      "0_0": [
+        "Medic!",
+        "MEDIC!",
+        "Doctor!",
+        "Follow me, Doctor."
+      ],
+      "0_1": [
+        "Thank you!",
+        "Many thanks!",
+        "We make good team!"
+      ],
+      "0_2": [
+        "Go! Go! Go!",
+        "Go!",
+        "Move!"
+      ],
+      "0_3": [
+        "Move gear up!",
+        "Move gear forward!",
+        "Move machine up!"
+      ],
+      "0_4": [
+        "To left!",
+        "Left!",
+        "Go left!"
+      ],
+      "0_5": [
+        "To right!",
+        "Right!",
+        "Go right!"
+      ],
+      "0_6": [
+        "Yes.",
+        "Da.",
+        "Very well."
+      ],
+      "0_7": [
+        "No!",
+        "Nyet!",
+        "Is not possible!"
+      ],
+      "1_0": [
+        "Incoming!",
+        "INCOMIIIIIIIING!"
+      ],
+      "1_1": [
+        "Spy!",
+        "I see Spy!",
+        "A Spy!",
+        "I spy with my little eye!"
+      ],
+      "1_2": [
+        "Sentry ahead!"
+      ],
+      "1_3": [
+        "Put Teleport here."
+      ],
+      "1_4": [
+        "Put Dispenser here."
+      ],
+      "1_5": [
+        "Put Sentry here."
+      ],
+      "1_6": [
+        "Charge now, Doctor!",
+        "Hit charge!",
+        "Charge me!",
+        "Now, Doctor!"
+      ],
+      "2_0": [
+        "Help!",
+        "Help now!",
+        "Help me!",
+        "Defend here!"
+      ],
+      "2_1": [
+        "Here I come!",
+        "Run, cowards!",
+        "Hide cowards!",
+        "Raaaaaaaaagh!"
+      ],
+      "2_2": [
+        "Yeeesss!",
+        "Ouuuuugh!",
+        "So much blood!",
+        "Ahahaha!"
+      ],
+      "2_3": [
+        "Boooooooo!",
+        "Aaaaaaagh!",
+        "Stupid, stupid, stupid!",
+        "Nooooooo!"
+      ],
+      "2_4": [
+        "I am very happy!",
+        "Good times!",
+        "I feel aliiiive!",
+        "Verrry good!"
+      ],
+      "2_5": [
+        "Bah!",
+        "Oh nooooo!",
+        "Not good!",
+        "Very bad!"
+      ],
+      "2_6": [
+        "Good shot!",
+        "Pow! Haha!",
+        "Nice shot!"
+      ],
+      "2_7": [
+        "Is good.",
+        "Gooood!",
+        "You did well!",
+        "Horosho!"
+      ]
+    },
+    "engineer": {
+      "0_0": [
+        "Doc!",
+        "Medic!",
+        "Meeeh-dic!",
+        "Follow me, Doc!"
+      ],
+      "0_1": [
+        "Much obliged.",
+        "Nice goin', pardner!",
+        "Thanks, mister!"
+      ],
+      "0_2": [
+        "Move 'em out!",
+        "Get going!",
+        "Go go go!"
+      ],
+      "0_3": [
+        "Gotta move that gear up!"
+      ],
+      "0_4": [
+        "Head left.",
+        "To the left!"
+      ],
+      "0_5": [
+        "Head right.",
+        "Go right.",
+        "To the right!"
+      ],
+      "0_6": [
+        "Yeah!",
+        "Heck yes!",
+        "Alrighty then."
+      ],
+      "0_7": [
+        "Nope.",
+        "Nah.",
+        "Heck no."
+      ],
+      "1_0": [
+        "Innn-coming!",
+        "Incomin'!",
+        "Incoming!"
+      ],
+      "1_1": [
+        "Hey boys, it's a Spy!",
+        "Spy around here.",
+        "There's a Spy creepin' around here!",
+        "That Scout's a Spy!"
+      ],
+      "1_2": [
+        "Sentry right up ahead!",
+        "Sentry right up there!"
+      ],
+      "1_3": [
+        "Somebody wanna rustle up a Teleporter right here?",
+        "We need a Teleporter riiight here."
+      ],
+      "1_4": [
+        "We need a Dispenser riiight here."
+      ],
+      "1_5": [
+        "We need a Sentry riiight here."
+      ],
+      "1_6": [
+        "Hit it, Doc!",
+        "Come on, hit it, Doc!",
+        "Charge me, Doc!"
+      ],
+      "2_0": [
+        "Help!",
+        "Help me!",
+        "I need some doggone help!",
+        "We gotta hold this point!"
+      ],
+      "2_1": [
+        "Yaaaaaaagh!",
+        "Cowboy up!",
+        "Move 'em out!",
+        "Giddy up!"
+      ],
+      "2_2": [
+        "Whooooeee!",
+        "Whoooohou!",
+        "Job well done!",
+        "That wasn't even close."
+      ],
+      "2_3": [
+        "Boooooo!",
+        "Grrrrrrrr...",
+        "Come on, fellas!",
+        "Ah, good night, Irene!"
+      ],
+      "2_4": [
+        "Well don't that beat all?"
+      ],
+      "2_5": [
+        "Darn.",
+        "Aw, shucks.",
+        "Damnit!",
+        "Damnit, fellas!"
+      ],
+      "2_6": [
+        "Hell of a shot, mister!",
+        "Nice shot!",
+        "Nice shooting, Tex!"
+      ],
+      "2_7": [
+        "Nice job, pardner.",
+        "Good work.",
+        "Nice job."
+      ]
+    },
+    "medic": {
+      "0_0": [
+        "Doktor!",
+        "Medic!",
+        "MEEEDIIIC!"
+      ],
+      "0_1": [
+        "Zank you.",
+        "Danke!",
+        "Danke, Kamerad!",
+        "Ve did it, Kamerad!"
+      ],
+      "0_2": [
+        "Mach schnell!",
+        "Schnell! Raus, RAUS!",
+        "Move! Schnell!",
+        "Los, Weiter!"
+      ],
+      "0_3": [
+        "Move ze gear up, SCHNELL!",
+        "Move zis gear up!"
+      ],
+      "0_4": [
+        "Left!",
+        "Go left!",
+        "Left, left!"
+      ],
+      "0_5": [
+        "Right!",
+        "Go right!",
+        "Right, right!"
+      ],
+      "0_6": [
+        "Ja.",
+        "Jawohl.",
+        "Yes."
+      ],
+      "0_7": [
+        "Nein!",
+        "No!",
+        "Nichts da!"
+      ],
+      "1_0": [
+        "Incoming.",
+        "Incoming!"
+      ],
+      "1_1": [
+        "Spy!",
+        "Achtung! Spy!",
+        "Ze Scout is a Spy!",
+        "Ze Soldier is a Spy!"
+      ],
+      "1_2": [
+        "Sentry ahead!",
+        "Zere is a Sentry ahead!"
+      ],
+      "1_3": [
+        "Ze Teleporter goes here!"
+      ],
+      "1_4": [
+        "Ze Dispenser goes here!"
+      ],
+      "1_5": [
+        "Ze Sentry goes here!"
+      ],
+      "1_6": [
+        "Charge me, Herr Doktor.",
+        "Ready for ze charge, Herr Doktor.",
+        "Now is ze time, Herr Doktor."
+      ],
+      "1_7": [
+        "Ready to charge!",
+        "I am fully charged!",
+        "I am charged!"
+      ],
+      "2_0": [
+        "Help!",
+        "I require assistance!",
+        "Assistance, bitte!",
+        "Ve must defend zis point!"
+      ],
+      "2_1": [
+        "Raus, Raus!",
+        "Forward!",
+        "Heil us!",
+        "Hyaaaa!"
+      ],
+      "2_2": [
+        "Excellent!",
+        "Vell done!",
+        "Keep it up!",
+        "Sturm und Drang!"
+      ],
+      "2_3": [
+        "Fess...",
+        "Iz zere a point to your lives?",
+        "My skill is VASTED on zis team!",
+        "DUMMKOPFS!"
+      ],
+      "2_4": [
+        "Vondaful.",
+        "Wunderbar!",
+        "Ha!",
+        "Dankeschön, na na, Dankeschön."
+      ],
+      "2_5": [
+        "Gah!",
+        "Schweinhunds!",
+        "Dummkopfs!",
+        "Raaah..."
+      ],
+      "2_6": [
+        "Nice shot, kamerad!",
+        "Good shooting!"
+      ],
+      "2_7": [
+        "Good verk!",
+        "Stupendous!",
+        "Amazing, kamerad!",
+        "Keep it up!"
+      ]
+    },
+    "sniper": {
+      "0_0": [
+        "Medic!",
+        "Follow me, Doctor!",
+        "You're with me, Doctor!",
+        "This way, Doc!"
+      ],
+      "0_1": [
+        "Thanks, mate!",
+        "'Preciate it!",
+        "Appreciate it, mate!"
+      ],
+      "0_2": [
+        "Get bloody going!",
+        "Let's go, mates!",
+        "Go go go!"
+      ],
+      "0_3": [
+        "Right up, right up!",
+        "Move that gear up!"
+      ],
+      "0_4": [
+        "Go left!",
+        "Left, left!",
+        "To the left!"
+      ],
+      "0_5": [
+        "Right, right!",
+        "Go right!",
+        "To the right!"
+      ],
+      "0_6": [
+        "Yeah!",
+        "Okay.",
+        "Okay, mate!"
+      ],
+      "0_7": [
+        "No!",
+        "Nah!",
+        "Nah."
+      ],
+      "1_0": [
+        "In-comiiinnng!",
+        "Incoming!",
+        "Incomiiinnng!",
+        "Incoming."
+      ],
+      "1_1": [
+        "Spy!",
+        "Spy 'round here!",
+        "Spy here!",
+        "The Scout is a Spy!"
+      ],
+      "1_2": [
+        "Sentry ahead!"
+      ],
+      "1_3": [
+        "Need a Teleporter here!"
+      ],
+      "1_4": [
+        "Need a Dispenser here!"
+      ],
+      "1_5": [
+        "Need a Sentry here!"
+      ],
+      "1_6": [
+        "Hit that charge, Doctor!",
+        "Charge me, Doctor!",
+        "Now, Doctor, now!",
+        "Now, Doctor, now..."
+      ],
+      "2_0": [
+        "Help!",
+        "Help me!",
+        "Need some help here!",
+        "Come here defend!"
+      ],
+      "2_1": [
+        "Let's have a go at it.",
+        "Get to it!",
+        "Yaaaagh!",
+        "Go on then, mates!"
+      ],
+      "2_2": [
+        "Yah!",
+        "Wicked!",
+        "Aces!",
+        "Good on ya mates!"
+      ],
+      "2_3": [
+        "Ahh, that was rubbish!",
+        "That's some shonky business right there!",
+        "Crikey!",
+        "Dodgy!"
+      ],
+      "2_4": [
+        "Ripper you little!",
+        "Holy dooley!!",
+        "No worries!",
+        "Piece of piss!"
+      ],
+      "2_5": [
+        "Bugger!",
+        "Crikey!",
+        "Ah... piss!",
+        "Argh..."
+      ],
+      "2_6": [
+        "Nice shot!",
+        "Good shot, mate!",
+        "Fine shot, mate!"
+      ],
+      "2_7": [
+        "Spot on!",
+        "Good on ya!",
+        "Good one, mate!"
+      ]
+    },
+    "spy": {
+      "0_0": [
+        "Doctor!",
+        "Medic!",
+        "This way, Doctor!",
+        "Follow me, Doctor!"
+      ],
+      "0_1": [
+        "Many thanks.",
+        "Thank you.",
+        "I appreciate your help.",
+        "My appreciation, amigo."
+      ],
+      "0_2": [
+        "Move!",
+        "Let us move!",
+        "Proceed!"
+      ],
+      "0_3": [
+        "Move these things up!",
+        "Move these machines up!"
+      ],
+      "0_4": [
+        "Left!",
+        "To the left!",
+        "Go left!"
+      ],
+      "0_5": [
+        "Right!",
+        "To the right!",
+        "Go right!"
+      ],
+      "0_6": [
+        "Yes.",
+        "But of course.",
+        "Of course!"
+      ],
+      "0_7": [
+        "I think not.",
+        "No.",
+        "I'm afraid not."
+      ],
+      "1_0": [
+        "Incomiiing!",
+        "Incoming.",
+        "Incoming!"
+      ],
+      "1_1": [
+        "It seems I am not the only Spy.",
+        "Spy in our midst!",
+        "Spy, gentlemen.",
+        "Spy among us!"
+      ],
+      "1_2": [
+        "Sentry just ahead!",
+        "Sentry ahead!"
+      ],
+      "1_3": [
+        "Place a Teleporter here."
+      ],
+      "1_4": [
+        "Place a Dispenser here."
+      ],
+      "1_5": [
+        "Place a Sentry here."
+      ],
+      "1_6": [
+        "Activate the charge, Doctor.",
+        "At your pleasure, Doctor.",
+        "Doctor, if you please."
+      ],
+      "2_0": [
+        "Help!",
+        "Some assistance, please!",
+        "I require assistance!",
+        "Help me defend!"
+      ],
+      "2_1": [
+        "Gentlemen?",
+        "Shall we?",
+        "After you!",
+        "Ahem..."
+      ],
+      "2_2": [
+        "All in a day's work.",
+        "Heartwarming...",
+        "But of course!",
+        "What did they expect?"
+      ],
+      "2_3": [
+        "Hssssss!",
+        "Well, this was a disappointment!",
+        "I did all I could!",
+        "What a disaster!!"
+      ],
+      "2_4": [
+        "Excellent!",
+        "Splendid!",
+        "Magnificent!",
+        "First rate!"
+      ],
+      "2_5": [
+        "Ugh...",
+        "Argh...",
+        "Preposterous!",
+        "Oh, please..."
+      ],
+      "2_6": [
+        "Nice shot.",
+        "Admirable shot.",
+        "Superior shot!"
+      ],
+      "2_7": [
+        "Well played!",
+        "Fine job!",
+        "You have done well!"
+      ]
+    }
+  }
+}

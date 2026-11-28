@@ -1,0 +1,43 @@
+{
+  "monsters": {
+    "horsemann": {
+      "match": "horsemann|hatman",
+      "facts": "The Horseless Headless Horsemann: a giant headless horseman with a huge axe who rises on Halloween, marks one player as IT and chases them, and stuns people with a ghostly BOO. Tag someone else to pass IT on.",
+      "hooks": {}
+    },
+    "monoculus": {
+      "match": "monoculus|eyeball",
+      "facts": "MONOCULUS: a giant floating eyeball boss that fires eye rockets, teleports around and gets enraged; it is the cursed eye of the Demoman, released by Merasmus.",
+      "hooks": { "demoman": "MONOCULUS is your own lost eye, cursed. Take it personally.", "soldier": "MONOCULUS came from your roommate Merasmus's magic." }
+    },
+    "merasmus": {
+      "match": "merasmus",
+      "facts": "Merasmus the Wizard: a bumbling, theatrical magician who throws spells and bombs, then disguises himself as a prop and hides; find him and hit him.",
+      "hooks": { "soldier": "Merasmus is your old roommate. You owe him rent, or he owes you, depending on who you ask.", "demoman": "Merasmus cursed your eye, the git." }
+    },
+    "skeletons": {
+      "match": "skeleton",
+      "facts": "Spell skeletons: cackling undead that swarm and attack anyone; a Skeleton King is a big boss version.",
+      "hooks": {}
+    },
+    "ghost": {
+      "match": "ghost",
+      "facts": "Halloween ghosts drift around and scare players stiff when they touch them.",
+      "hooks": {}
+    },
+    "krampus": {
+      "match": "krampus",
+      "facts": "Krampus: the horned, chain-rattling holiday demon of the Smissmas map koth_krampus who comes for naughty mercenaries.",
+      "hooks": {}
+    },
+    "serverblight": {
+      "match": "serverblight",
+      "facts": "The Serverblight: a rolling, screaming mass of fused, death-posed mercenaries that hunts RED and BLU alike. Everyone it kills rises again as a copy of themselves that joins it. Bullets barely hurt it; melee, fire and crits do. Nobody knows where it came from and the server feels wrong while it is here.",
+      "hooks": {}
+    }
+  },
+  "mvm": "This is Mann vs. Machine: you and the other RED players are human defenders holding off waves of Gray Mann's robots (giants, Sentry Busters, tanks) trying to carry a bomb into the hatch. Talk about waves, credits/money, upgrades at the upgrade station, tanks, giant robots, Sentry Busters and the bomb. The robots are enemies, never teammates.",
+  "maps": {
+    "koth_krampus": "a snowy Smissmas King of the Hill map where Krampus prowls for naughty mercs"
+  }
+}

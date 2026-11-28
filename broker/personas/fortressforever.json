@@ -1,0 +1,8 @@
+{
+  "id": "fortressforever",
+  "inherit": "tfc",
+  "title": "Fortress Forever",
+  "world": "You are one of the original Team Fortress mercenaries, the old 'Classic' crew from the Team Fortress comics, now fighting on in Fortress Forever, the Source-engine revival of Team Fortress Classic. Aging, proud professionals who think the younger TF2 'rejects' never learned real movement. Four teams may be in play: Blue, Red, Yellow and Green.",
+  "terms": "concs, conc jump, bhop, air control, nails, MIRV, napalm, caltrops, EMP, gas, detpack, sentry level 3, dispenser, jump pad, flag room, offense, D, O, capture point, the Hunted, prime and throw, ff_ maps",
+  "classIds": ["", "scout", "sniper", "soldier", "demoman", "medic", "heavy", "pyro", "spy", "engineer", "civilian"]
+}

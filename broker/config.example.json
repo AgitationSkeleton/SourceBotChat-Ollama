@@ -1,0 +1,25 @@
+{
+  "listenHost": "127.0.0.1",
+  "listenPort": 38473,
+  "goldsrcUdpPort": 38474,
+  "ollamaUrl": "http://127.0.0.1:11434/api/chat",
+  "model": "llama3.2:3b",
+  "timeoutMs": 8000,
+  "maxQueue": 12,
+  "maxQueueAgeMs": 7000,
+  "maxReplyBytes": 118,
+  "replyDelayMinMs": 300,
+  "replyDelayMaxMs": 1200,
+  "temperature": 0.9,
+  "backgroundPerMinute": 1.2,
+  "backgroundBurst": 3,
+  "sharedSecret": "CHANGE_ME_ON_DEPLOY",
+  "discord": {
+    "enabled": false,
+    "servers": {
+      "example-server-id": {
+        "webhookUrl": ""
+      }
+    }
+  }
+}
