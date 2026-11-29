@@ -26,8 +26,8 @@ function inventedCallout(line, req) {
   return false;
 }
 
-// "Vio's lookin for free merch", "Ye'd think Vio'd be helpin'": describing the player instead of answering them.
-// A leading or trailing vocative ("Vio, ..." / "..., Vio") is fine.
+// "Alex's lookin for free merch", "Ye'd think Alex'd be helpin'": describing the player instead of answering them.
+// A leading or trailing vocative ("Alex, ..." / "..., Alex") is fine.
 function thirdPersonPlayer(line, humanName) {
   const words = clean(humanName, 48).split(/[^A-Za-z0-9]+/).filter(w => w.length >= 3);
   if (!words.length) return false;
