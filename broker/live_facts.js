@@ -9,7 +9,10 @@ const { className, num, fmtTime, teamScores } = require("./situation");
 
 // Drop a leading greeting and/or the bot's name ("hey chocozuma, what class are you").
 function stripVocative(text, botName) {
-  let q = clean(text, 280).toLowerCase().replace(/[?!.]+$/, "").trim();
+  // Trailing emoticons and tags ("O_O", ":3", "#lol", "xd") don't change the question.
+  let q = clean(text, 280).toLowerCase().trim()
+    .replace(/(?:\s+(?:o_o|0_0|-_-|:[a-z0-9()\/\|]+|;[a-z()]+|x+d+|#?lo+l+|#?lmao|\^\^|<3|uwu|owo|bruh|pls|plz))+\s*[?!.]*$/i, "")
+    .replace(/[?!.]+$/, "").trim();
   const nameWords = clean(botName, 64).toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 3);
   for (let i = 0; i < 3; i++) {
     const before = q;
@@ -24,11 +27,32 @@ function stripVocative(text, botName) {
   return q.replace(/^what s\b/, "what's").replace(/^whats\b/, "what's").trim();
 }
 
+const LORE_NAMES = { mercenary: "Jason Grant", engineer: "Dell Conagher", demoman: "Tavish DeGroot", sniper: "Mundy", heavy: "Mikhail", soldier: "Jane Doe" };
+const CLASS_WORDS = { merc: "mercenary", mercenary: "mercenary", engi: "engineer", engie: "engineer", engineer: "engineer", demo: "demoman", demoman: "demoman",
+  sniper: "sniper", heavy: "heavy", soldier: "soldier", solly: "soldier" };
+
+function loreName(r, q) {
+  const tf = /^(?:tf|tf_goldrush|tf2classic|tf2classified|open_fortress|pf2)$/.test(clean(r.game, 32));
+  if (!tf) return null;
+  const who = require("./persona").resolve(r);
+  const own = who.key;
+  if (/^(?:what(?:'s| is) (?:your|ur|yo) (?:real )?name|who are (?:you|u)|whats? ur name)$/.test(q)) {
+    const n = LORE_NAMES[own];
+    return n ? `${n}. Nice to meet you.` : null;
+  }
+  const m = /^(?:what(?:'s| is)|whats) (?:the )?([a-z]+)(?:'s|s)? (?:real )?name$/.exec(q);
+  const cls = m && CLASS_WORDS[m[1]];
+  if (!cls || !LORE_NAMES[cls]) return null;
+  return cls === own ? `That's me. ${LORE_NAMES[cls]}.` : `The ${cls === "demoman" ? "Demoman" : cls.charAt(0).toUpperCase() + cls.slice(1)}? That's ${LORE_NAMES[cls]}.`;
+}
+
 function answer(r) {
   if (r.event !== "player_chat") return null;
   const q = stripVocative(r.human_text, r.bot_name);
   const hostname = clean(r.hostname, 96);
   const mode = clean(r.mode, 48);
+  const lore = loreName(r, q);
+  if (lore) return lore;
   if (/^(?:what(?: is|'s|s) (?:the |this )?(?:server(?:'?s)?(?: name| called)?|hostname)|what(?:'s| is) this server called|what server (?:is this|are we on|is it)|server name)$/.test(q))
     return hostname ? `This is ${hostname}.` : null;
   if (/^(?:what(?: is|'s|s) (?:the |this )?map|what map (?:is this|are we on)|map name)$/.test(q))
@@ -39,7 +63,7 @@ function answer(r) {
     const t = fmtTime(r.time_left);
     return t ? `about ${t} left on this map` : null;
   }
-  if (/^(?:what(?: is|'s|s) the score|score|who(?: is|'s|s) winning)$/.test(q)) {
+  if (/^(?:what(?: is|'s|s) the score|score|who(?: is|'s|s) winning|which team(?: is|'s)? winning|whos winning|what team is winning|are we winning)$/.test(q)) {
     const s = teamScores(r);
     if (s) return `score's ${s}`;
     const leader = clean(r.leader_name, 48), ls = num(r.leader_score);

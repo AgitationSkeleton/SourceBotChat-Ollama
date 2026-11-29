@@ -208,13 +208,16 @@ function eventTask(req, who, ctx) {
     case "admin_test":
       return `${human} says in chat: ${JSON.stringify(text)}\nReply in character.`;
     case "player_chat": {
-      const who2 = req.addressed
-        ? `${human} is talking directly to YOU (they used your name) in chat: ${JSON.stringify(text)}`
-        : ctx.thread?.length
-          ? `${human} continues your conversation in chat: ${JSON.stringify(text)}`
-          : `${human} says to everyone in chat (not to you specifically): ${JSON.stringify(text)}`;
-      return `${who2}\n${ctx.intent ? `${ctx.intent}\n` : ""}First work out what they mean: a question, a joke, a complaint, friendliness, a taunt, or just chatter. Then answer THAT, in character. ` +
-        "Friendly or neutral messages get a friendly or neutral reply; only trash-talk back if they trash-talk. If they ask something, answer it or say you don't know.";
+      const via = req.addressed_by || (req.addressed ? "name" : "");
+      const said = JSON.stringify(text);
+      const who2 = via === "name" ? `${human} is talking directly to YOU (they used your name) in chat: ${said}`
+        : via === "class" ? `${human} mentioned your class (${who.character.name}) in chat, so this is about or to you: ${said}`
+        : via === "reply" ? `${human} is replying to what YOU just said in chat: ${said}`
+        : ctx.thread?.length ? `${human} continues your conversation in chat: ${said}`
+        : `${human} says to everyone in chat: ${said}`;
+      const last = ctx.lastLine && via !== "reply" ? `\nThe most recent chat line before theirs was ${ctx.lastLine} - they may be reacting to it.` : "";
+      return `${who2}${last}\n${ctx.intent ? `${ctx.intent}\n` : ""}First work out what they mean: a question, a joke, a complaint, a request, friendliness, a taunt, or just chatter. Then answer THAT, in character. ` +
+        "Talk TO them (say \"you\"), never about them in the third person. Friendly or neutral messages get a friendly or neutral reply; only trash-talk back if they trash-talk. If they ask something, answer it or say you don't know.";
     }
     case "voice_command": {
       const v = voice.describe(req);

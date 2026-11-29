@@ -1,0 +1,29 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { thirdPersonPlayer } = require("../validate");
+const { answer } = require("../live_facts");
+const { sanitizeReply, classifyChatIntent } = require("../lib");
+
+test("replies that describe the player instead of answering them are caught", () => {
+  assert.equal(thirdPersonPlayer("Ye'd think Alex'd be helpin' us", "Alex"), true);
+  assert.equal(thirdPersonPlayer("Dude I think Alex's lookin for free merch", "Alex"), true);
+  assert.equal(thirdPersonPlayer("Alex, you're doing great", "Alex"), false);
+  assert.equal(thirdPersonPlayer("Nice one, Alex!", "Alex"), false);
+  assert.equal(thirdPersonPlayer("What's all this? Is Alex actually serious?", "Alex"), true);
+  assert.equal(thirdPersonPlayer("I'm hoping Alex here is focused", "Alex"), true);
+});
+
+test("trailing emoticons and lore-name questions get factual answers", () => {
+  const merc = { event: "player_chat", game: "tf", bot_class: 10, bot_role: "mercenary", bot_model: "models/player/tf2cc/mercenary.mdl" };
+  assert.equal(answer({ ...merc, human_class: 1, human_text: "what class am i O_O" }), "You're a Scout.");
+  assert.equal(answer({ ...merc, human_text: "what is mercenary's name" }), "That's me. Jason Grant.");
+  assert.equal(answer({ ...merc, human_text: "whats ur name" }), "Jason Grant. Nice to meet you.");
+  assert.equal(answer({ ...merc, human_text: "what is the engineer name" }), "The Engineer? That's Dell Conagher.");
+  assert.equal(answer({ event: "player_chat", game: "tf", team_scores: { 2: 0, 3: 1 }, human_text: "which team is winning???" }), "score's RED 0, BLU 1");
+});
+
+test("speaker prefixes are stripped and casual how-to questions are recognised", () => {
+  assert.equal(sanitizeReply("You: What's got you so worked up?"), "What's got you so worked up?");
+  assert.equal(classifyChatIntent("how i play tf2 :3"), "how_to_question");
+});

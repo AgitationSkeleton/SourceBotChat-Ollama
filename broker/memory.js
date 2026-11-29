@@ -57,6 +57,11 @@ class Memory {
       .map(e => `${e.label}: ${e.line}`);
   }
 
+  lastLine(server) {
+    const list = this.fresh(this.serverLines.get(server));
+    return list.length ? list[list.length - 1] : null;
+  }
+
   thread(server, human, max = 6) {
     if (!human) return [];
     return this.fresh(this.threads.get(`${server}|${String(human).toLowerCase()}`)).slice(-max).map(e => e.text);

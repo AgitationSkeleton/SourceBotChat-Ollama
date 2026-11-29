@@ -26,6 +26,16 @@ function inventedCallout(line, req) {
   return false;
 }
 
+// "Vio's lookin for free merch", "Ye'd think Vio'd be helpin'": describing the player instead of answering them.
+// A leading or trailing vocative ("Vio, ..." / "..., Vio") is fine.
+function thirdPersonPlayer(line, humanName) {
+  const words = clean(humanName, 48).split(/[^A-Za-z0-9]+/).filter(w => w.length >= 3);
+  if (!words.length) return false;
+  const name = `(?:${words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`;
+  const body = clean(line, 180).replace(new RegExp(`^${name}\\W*[,!:-]\\s*`, "i"), "").replace(new RegExp(`[,!-]\\s*${name}\\W*$`, "i"), "");
+  return new RegExp(`\\b${name}(?:'s|'d|'ll| is| was| has| had| wants| needs| thinks| gonna| just| seems| keeps| must)\\b|\\b(?:think|tell|ask|guess|looks like|seems like|is|does|did|can|will)\\s+${name}\\b|\\b${name} here\\b`, "i").test(body);
+}
+
 function copiesExample(line, character) {
   return lib.isNearDuplicate(line, character?.examples || []);
 }
@@ -75,8 +85,11 @@ function validateLine(line, req, ctx) {
   if (isDismissivePlayerReply(req, line)) reasons.push("dismissive_player_reply");
   if (!isGroundedGameplayReply(req, intent, line)) reasons.push("not_grounded_in_gameplay_facts");
   if (!knowledge && !lib.matchesChatIntent(intent, line, req.human_text)) reasons.push("irrelevant_to_intent");
+  if (interactive && thirdPersonPlayer(line, req.human_name)) reasons.push("talks_about_player_not_to_them");
   if (/\b(?:as an ai|language model|i cannot|i can't assist|system prompt)\b/i.test(line)) reasons.push("assistant_voice");
+  // Leaked reasoning or stage directions ("so I respond with some folksy humor:").
+  if (/\b(?:so i(?:'ll)? (?:respond|reply|say)|i(?:'ll| will) (?:respond|reply) with|in character|as (?:the|a|my) character|my (?:response|reply)|(?:response|reply|answer)\s*:|folksy humor|their question is|the player (?:is|wants|asked))/i.test(line)) reasons.push("meta_narration");
   return reasons;
 }
 
-module.exports = { validateLine, inventedCallout, binaryOnly };
+module.exports = { validateLine, inventedCallout, binaryOnly, thirdPersonPlayer };

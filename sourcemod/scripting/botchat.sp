@@ -3,7 +3,7 @@
 #include <ripext>
 #include <clientprefs>
 
-#define PLUGIN_VERSION "0.4.2"
+#define PLUGIN_VERSION "0.4.3"
 #define MAX_REPLY 192
 #define MAX_EVENTS 6
 
@@ -25,6 +25,8 @@ float g_LastConversationAt[MAXPLAYERS + 1];
 int g_LastConversationBotSerial[MAXPLAYERS + 1];
 char g_Game[32];
 bool g_Pending, g_PendingTest;
+int g_LastSpeakerSerial;
+char g_RouteReason[16];
 float g_PendingStarted;
 int g_MapGeneration;
 int g_PendingGeneration, g_PendingTeam, g_PendingClass;
@@ -243,6 +245,8 @@ public void OnClientSayCommand_Post(int client, const char[] command, const char
     int bot = FindAddressedBot(args);
     // A line aimed at another human player is their conversation, not ours.
     if (bot <= 0 && IsTalkingToOtherHuman(client, args)) return;
+    bot = RouteChat(client, args);
+    if (!g_RouteReason[0]) bot = 0;
     bool continuing = GetEngineTime() - g_LastConversationAt[client] < 90.0;
     bool direct = bot > 0 || continuing || IsConversationBait(args);
     float cooldown = direct ? g_DirectCooldown.FloatValue : g_HumanCooldown.FloatValue;
@@ -377,8 +381,7 @@ public Action Timer_QueuedHumanChat(Handle timer)
     bool voice = StrEqual(g_QueuedHumanEvent, "voice_command");
     if (voice) bot = SelectVoiceBot(client, g_QueuedVoicePreferredClass);
     else {
-        bot = FindAddressedBot(g_QueuedHumanText);
-        if (bot <= 0) bot = SelectConversationBot(client);
+        bot = RouteChat(client, g_QueuedHumanText);
     }
     if (bot <= 0) return Plugin_Continue;
     char text[sizeof(g_QueuedHumanText)]; strcopy(text, sizeof(text), g_QueuedHumanText);
@@ -478,6 +481,58 @@ int FindAddressedBot(const char[] text)
 {
     int score;
     return FindAddressed(text, true, 0, score);
+}
+
+// "erm civilian.. that's an umbrella" -> the Civilian bot. Returns 0 unless exactly one class is named.
+int FindBotByClassWord(const char[] text)
+{
+    if (!IsTFamilyGame()) return 0;
+    static const char words[][] = { "scout", "sniper", "soldier", "solly", "demo", "demoman", "medic", "heavy", "hoovy", "pyro", "spy", "engi", "engie", "engineer", "civ", "civilian", "merc", "mercenary" };
+    static const int classes[] = { 1, 2, 3, 3, 4, 4, 5, 6, 6, 7, 8, 9, 9, 9, 10, 10, 11, 11 };   // 11 = mercenary role
+    char lowered[256], tokens[24][32];
+    LowerAlnum(text, lowered, sizeof(lowered), true);
+    int count = ExplodeString(lowered, " ", tokens, sizeof(tokens), sizeof(tokens[]));
+    int wanted;
+    for (int t = 0; t < count; t++) {
+        for (int w = 0; w < sizeof(words); w++) {
+            if (!StrEqual(tokens[t], words[w])) continue;
+            if (wanted && wanted != classes[w]) return 0;
+            wanted = classes[w];
+        }
+    }
+    if (!wanted) return 0;
+    int candidates[MAXPLAYERS], n;
+    char role[32], model[PLATFORM_MAX_PATH];
+    for (int i = 1; i <= MaxClients; i++) {
+        if (!IsEligibleBotIgnoringCooldown(i)) continue;
+        int cls = HasEntProp(i, Prop_Send, "m_iClass") ? GetEntProp(i, Prop_Send, "m_iClass") : g_LastClass[i];
+        GetRoleKey(i, role, sizeof(role)); GetClientModel(i, model, sizeof(model));
+        bool isMerc = StrEqual(role, "mercenary") || StrContains(model, "merc", false) != -1 || (StrEqual(g_Game, "open_fortress") && cls == 10);
+        bool match = wanted == 11 ? isMerc : (cls == wanted && !(wanted == 10 && isMerc));
+        if (match) candidates[n++] = i;
+    }
+    return n ? candidates[GetRandomInt(0, n - 1)] : 0;
+}
+
+// The bot that spoke in the last few seconds is who a player is most likely answering.
+int RecentSpeakerBot()
+{
+    if (GetEngineTime() - g_LastServerChat > 12.0) return 0;
+    int bot = GetClientFromSerial(g_LastSpeakerSerial);
+    return IsEligibleBotIgnoringCooldown(bot) ? bot : 0;
+}
+
+// Name > class mention > the bot that just spoke > recent conversation partner > anyone.
+int RouteChat(int human, const char[] text)
+{
+    int bot = FindAddressedBot(text);
+    if (bot > 0) { strcopy(g_RouteReason, sizeof(g_RouteReason), "name"); return bot; }
+    bot = FindBotByClassWord(text);
+    if (bot > 0) { strcopy(g_RouteReason, sizeof(g_RouteReason), "class"); return bot; }
+    bot = RecentSpeakerBot();
+    if (bot > 0) { strcopy(g_RouteReason, sizeof(g_RouteReason), "reply"); return bot; }
+    g_RouteReason[0] = 0;
+    return SelectConversationBot(human);
 }
 
 // True when the line names another human player more clearly than any bot.
@@ -1082,7 +1137,11 @@ void RequestReplyContext(int bot, int human, const char[] eventName, const char[
     body.SetInt("bot_serial", GetClientSerial(bot)); body.SetString("bot_name", botName); body.SetInt("bot_team", team);
     body.SetInt("bot_class", classId); body.SetString("bot_model", model); body.SetString("human_name", humanName);
     body.SetString("human_text", humanText); body.SetBool("shadow", g_Shadow.BoolValue);
-    if (StrEqual(eventName, "player_chat") && FindAddressedBot(humanText) == bot) body.SetBool("addressed", true);
+    if (StrEqual(eventName, "player_chat") && g_RouteReason[0]) {
+        body.SetString("addressed_by", g_RouteReason);
+        if (StrEqual(g_RouteReason, "name")) body.SetBool("addressed", true);
+    }
+    g_RouteReason[0] = 0;
     if (StrEqual(eventName, "voice_command") && g_VoiceMenu >= 0) { body.SetInt("voice_menu", g_VoiceMenu); body.SetInt("voice_item", g_VoiceItem); }
     g_VoiceMenu = -1; g_VoiceItem = -1;
     AddSnapshot(body, bot, human);
@@ -1184,7 +1243,7 @@ public void HTTP_OnComplete(HTTPResponse response, any serial, const char[] erro
     if (g_PendingGeneration != g_MapGeneration || g_PendingTeam != currentTeam || g_PendingClass != currentClass || !StrEqual(g_PendingModel, currentModel)) return;
     if (g_Shadow.BoolValue) LogMessage("[BotChat shadow] %N: %s", bot, reply);
     else { RenderChat(bot, reply); if (!test) RelayAccepted(bot, reply); }
-    g_LastBotChat[bot] = GetEngineTime(); g_LastServerChat = GetEngineTime();
+    g_LastBotChat[bot] = GetEngineTime(); g_LastServerChat = GetEngineTime(); g_LastSpeakerSerial = GetClientSerial(bot);
     if (!test && !g_Shadow.BoolValue && (StrEqual(g_PendingEvent, "ambient_chat") || StrEqual(g_PendingEvent, "bot_chat")) &&
         g_PendingChainDepth < g_BotChainMax.IntValue && GetRandomFloat(0.0, 1.0) <= g_BotReplyChance.FloatValue) {
         DataPack pack;

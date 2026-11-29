@@ -26,6 +26,7 @@ const activeServers = new Set();
 const lastHumanActivity = new Map();
 const auditPath = process.env.BOTCHAT_AUDIT || path.join(root, "conversation-audit.jsonl");
 const INTERACTIVE = new Set(["player_chat", "voice_command", "admin_test"]);
+const SOFT_REASONS = new Set(["not_grounded_in_gameplay_facts", "irrelevant_to_intent", "missing_player_topic"]);
 const BG_PER_MIN = Number(config.backgroundPerMinute) || 4;
 const BG_BURST = Number(config.backgroundBurst) || 8;
 
@@ -82,12 +83,14 @@ async function generate(req) {
     intent: conversationIntent(req),
     thread: interactive ? memory.thread(id, clean(req.human_name, 64)) : [],
     others: memory.others(id, botName, interactive ? 2 : 3),
-    own: own.slice(-3)
+    own: own.slice(-3),
+    lastLine: (() => { const l = memory.lastLine(id); return l && Date.now() - l.t < 20000 ? `${l.label}: "${l.line}"` : ""; })()
   };
   const built = prompt.build(req, ctx);
   const attempts = interactive ? 3 : 2;
   const deadline = Date.now() + (interactive ? Math.min(Number(config.timeoutMs) || 8000, 8800) : (Number(config.timeoutMs) || 8000));
   const messages = [{ role: "system", content: built.system }, { role: "user", content: built.user }];
+  let softCandidate = "";
   for (let attempt = 0; attempt < attempts; attempt++) {
     const remaining = deadline - Date.now();
     if (remaining < 900) break;
@@ -113,6 +116,8 @@ async function generate(req) {
         return { line, who, topic: topic?.id || "" };
       }
       audit({ type: "rejected", server_id: id, event, persona: `${who.packId}:${who.key}`, human: clean(req.human_text, 280), candidate: line, reasons });
+      // Soft checks: an otherwise clean reply beats silence when only relevance heuristics complained.
+      if (reasons.every(r => SOFT_REASONS.has(r))) softCandidate = line;
       messages.push({ role: "assistant", content: line || "(empty)" }, { role: "user", content: `That line was rejected (${reasons.join(", ")}). ${reasons.includes("not_grounded_in_gameplay_facts") ? "Answer using the game facts you were given. " : ""}${reasons.includes("addresses_self") ? "Do not say your own name. " : ""}Write a different, fresh line in character. Only the line.` });
     } catch (error) {
       consecutiveGenerationErrors++;
@@ -122,6 +127,10 @@ async function generate(req) {
       clearTimeout(timer);
       if (activeController === controller) { activeController = null; activeEvent = ""; }
     }
+  }
+  if (interactive && softCandidate) {
+    audit({ type: "soft_accept", server_id: id, event, human: clean(req.human_text, 280), reply: softCandidate });
+    return { line: softCandidate, who };
   }
   if (!interactive || knowledge) return { line: "", who };
   const fallback = sanitizeReply(fallbackFor(req, intent, [...own, ...serverRecent]));

@@ -4,7 +4,7 @@
 #include <sockets>
 
 #define PLUGIN "GoldSrc Bot Chat"
-#define VERSION "2.1.0"
+#define VERSION "2.2.0"
 #define MAX_PACKET 1400
 #define MAX_REPLY 180
 #define MAX_SAYTEXT 191
@@ -23,6 +23,7 @@ new g_maxPlayers, g_sayText;
 // Recent kill feed and team scores (TeamScore message, team games only).
 new g_eventText[MAX_EVENTS][96], Float:g_eventTime[MAX_EVENTS], g_eventCount;
 new g_teamScore[5], g_haveTeamScore;
+new g_lastSpeakerUserid, g_routeReason[8];
 
 public plugin_init()
 {
@@ -156,7 +157,7 @@ public on_say(id)
     new bot = find_addressed(text, 1, id);
     // A line aimed at another human player is their conversation, not ours.
     if (bot <= 0 && find_addressed(text, 0, id) > 0) return PLUGIN_CONTINUE;
-    if (bot <= 0) bot = select_conversation_bot(id);
+    bot = route_chat(id, text);
     if (bot > 0) {
         g_lastHumanChat[id] = now;
         g_conversationBotUserid[id] = get_user_userid(bot);
@@ -221,8 +222,7 @@ public service_queue()
     new human = find_userid(g_queuedHumanUserid);
     if (!is_human(human)) { g_queuedHumanUserid = 0; return; }
     if (now - g_lastHumanChat[human] < get_pcvar_float(g_cvarHumanCooldown)) return;
-    new bot = find_addressed(g_queuedText, 1, human);
-    if (bot <= 0) bot = select_conversation_bot(human);
+    new bot = route_chat(human, g_queuedText);
     if (bot <= 0) return;
     static text[192]; copy(text, charsmax(text), g_queuedText);
     g_queuedHumanUserid = 0;
@@ -261,6 +261,7 @@ stock handle_response(const packet[])
     new bot = find_userid(g_pendingBotUserid);
     if (!is_bot(bot)) return;
     render_bot_chat(bot, reply);
+    g_lastSpeakerUserid = get_user_userid(bot);
     g_lastBotChat[bot] = get_gametime();
     g_lastServerChat = get_gametime();
 }
@@ -335,7 +336,11 @@ stock send_request(bot, human, const eventName[], const sourceText[])
         formatex(entry, charsmax(entry), "%s (%ds ago)", g_eventText[id], floatround(now - g_eventTime[id], floatround_floor));
         add_kv(packet, len, "ev", entry);
     }
-    if (equal(eventName, "player_chat") && find_addressed(sourceText, 1, human) == bot) add_kv_num(packet, len, "addr", 1);
+    if (equal(eventName, "player_chat") && g_routeReason[0]) {
+        add_kv(packet, len, "via", g_routeReason);
+        if (equal(g_routeReason, "name")) add_kv_num(packet, len, "addr", 1);
+    }
+    g_routeReason[0] = 0;
     copy(text, charsmax(text), sourceText);
     add_kv(packet, len, "text", text);
 
@@ -432,6 +437,19 @@ stock find_addressed(const text[], wantBots, speaker)
         if (s > bestScore) { bestScore = s; best = id; }
     }
     return bestScore >= 50 ? best : 0;
+}
+
+// Name > the bot that spoke in the last 12 s > recent conversation partner > anyone.
+stock route_chat(human, const text[])
+{
+    new bot = find_addressed(text, 1, human);
+    if (bot > 0) { copy(g_routeReason, charsmax(g_routeReason), "name"); return bot; }
+    if (get_gametime() - g_lastServerChat <= 12.0) {
+        bot = find_userid(g_lastSpeakerUserid);
+        if (is_bot(bot)) { copy(g_routeReason, charsmax(g_routeReason), "reply"); return bot; }
+    }
+    g_routeReason[0] = 0;
+    return select_conversation_bot(human);
 }
 
 stock select_conversation_bot(human)

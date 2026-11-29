@@ -105,7 +105,7 @@ function sanitizeReply(text, maxBytes = 118) {
   const fullyBracketed = source.match(/^[\[({]([^\])}]+)[\])}]$/);
   if (fullyBracketed) source = fullyBracketed[1];
   else source = source.replace(/\s*[\[({][^\])}]{1,180}[\])}]\s*/g, " ");
-  const out = clean(source, 300).replace(/^(assistant|bot|response)\s*:\s*/i, "")
+  const out = clean(source, 300).replace(/^(assistant|bot|response|reply|you|me|answer)\s*:\s*/i, "")
     .replace(/https?:\/\/\S+/gi, "").replace(/<@!?&?\d+>/g, "").replace(/^[!/\\]+/, "")
     .replace(/^(?:[-*#>]+\s*|\.\s+)/, "")
     .replace(/[;`]/g, "").replace(/(.)\1{7,}/g, "$1$1$1").trim()
@@ -161,7 +161,7 @@ function classifyChatIntent(text) {
   if (/\bhow long\b.*\b(?:you|u)\b.*\b(?:server|here|playing|been)\b|\bwhen did\b.*\b(?:you|u)\b.*\b(?:join|start)\b/.test(value)) return "tenure_question";
   if (/\b(?:how many|what(?:'s| is)|show)\b.*\b(?:points?|score|frags?|kills?)\b|\b(?:points?|score)\b.*\b(?:have|got)\b/.test(value)) return "score_question";
   if (/\b(?:describe|show|tell)\b.*\b(?:surroundings|around|room|area)\b|\bwhat\b.*\b(?:surroundings|around you|area)\b.*\b(?:look|see)\b/.test(value)) return "surroundings_question";
-  if (/\bhow (?:do|to|can) (?:i|you|u|we)\b|\bhow to (?:play|use|make|find|get|join|win|aim|jump|throw)\b|\bhow (?:does|is)\b/.test(value)) return "how_to_question";
+  if (/\bhow (?:do|to|can|should) (?:i|you|u|we)\b|^how i\b|\bhow (?:2|tf do i)\b|\bhow to (?:play|use|make|find|get|join|win|aim|jump|throw)\b|\bhow (?:does|is)\b/.test(value)) return "how_to_question";
   if (/\b(?:noobs?|trash|scrubs?|idiots?|you suck|u suck|ez)\b/.test(value)) return "taunt";
   if (/\?$|^(?:what|why|where|when|who|which|can|could|would|should|do|does|did|is|are|was|were)\b/.test(value)) return "question";
   return "";
