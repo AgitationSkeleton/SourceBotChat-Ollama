@@ -7,8 +7,8 @@ const { parseRequest } = require("../goldsrc_protocol");
 test("live facts distinguish class subject, zero points and unknown stats", () => {
   const r = { event: "player_chat", game: "tf", human_class: 5, bot_class: 1, human_points: 0, human_frags: 8 };
   const ask = human_text => answer({ ...r, human_text });
-  assert.equal(ask("what class am I?"), "you're medic");
-  assert.equal(ask("what class are you?"), "i'm scout");
+  assert.equal(ask("what class am I?"), "You're a Medic.");
+  assert.equal(ask("what class are you?"), "I'm a Scout.");
   assert.equal(ask("how many points do I have?"), "you've got 0 points");
   assert.equal(ask("how many kills do I have?"), "you've got 8 kills");
   // Unknown data falls through to normal generation instead of a canned line.
@@ -20,9 +20,9 @@ test("live facts distinguish class subject, zero points and unknown stats", () =
 });
 
 test("tf2cc roles and TFC civilian resolve class names", () => {
-  assert.equal(answer({ event: "player_chat", game: "tf", bot_class: 10, bot_role: "mercenary", human_text: "what class are you" }), "i'm mercenary");
-  assert.equal(answer({ event: "player_chat", game: "tfc", bot_class: 11, human_text: "what class are you" }), "i'm civilian");
-  assert.equal(answer({ event: "player_chat", game: "tfc", bot_class: 6, human_text: "what class are you" }), "i'm hwguy");
+  assert.equal(answer({ event: "player_chat", game: "tf", bot_class: 10, bot_role: "mercenary", human_text: "what class are you" }), "I'm a Mercenary.");
+  assert.equal(answer({ event: "player_chat", game: "tfc", bot_class: 11, human_text: "what class are you" }), "I'm the Civilian.");
+  assert.equal(answer({ event: "player_chat", game: "tfc", bot_class: 6, human_text: "what class are you" }), "I'm the HWGuy.");
 });
 
 test("live facts answer time, score and population from the snapshot", () => {
@@ -55,4 +55,12 @@ test("BC3 key/value packets carry the full snapshot", () => {
   assert.equal(req.body.human_text, "who is winning?");
   assert.equal(answer(req.body), "Morshu is on top with 9");
   assert.equal(parseRequest(packet, "nope"), null);
+});
+
+test("questions prefixed with a greeting or the bot's name still get factual answers", () => {
+  const r = { event: "player_chat", game: "tf", bot_name: "Chocozuma Lord", bot_class: 7, hostname: "Example Server" };
+  assert.equal(answer({ ...r, human_text: "hey chocozuma what class are you" }), "I'm a Pyro.");
+  assert.equal(answer({ ...r, human_text: "hey choco, whats the server's name?" }), "This is Example Server.");
+  assert.equal(answer({ ...r, human_text: "what class are you, chocozuma" }), "I'm a Pyro.");
+  assert.equal(answer({ ...r, human_text: "hey captain whats the server's name", bot_name: "Captain Imabadguy" }), "This is Example Server.");
 });

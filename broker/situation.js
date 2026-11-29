@@ -78,10 +78,11 @@ function describe(req) {
   const scores = teamScores(req);
   if (scores) lines.push(`Team score: ${scores}.`);
   const humans = num(req.humans), bots = num(req.bots);
-  if (humans !== null || bots !== null) lines.push(`On the server: ${humans ?? "?"} human player${humans === 1 ? "" : "s"}, ${bots ?? "?"} bots.`);
+  if (humans !== null || bots !== null) if (humans !== null) lines.push(`Real players online: ${humans}.`);
   const leader = clean(req.leader_name, 48), leaderScore = num(req.leader_score);
   if (leader && leaderScore !== null) lines.push(`Top of the scoreboard: ${leader} with ${leaderScore}.`);
-  const others = list(req.roster, 8, 60);
+  // Bots appear by name only so the model doesn't keep talking about "bots".
+  const others = list(req.roster, 8, 60).map(e => e.replace(/\((?:bot)(?:,\s*)?/i, "(").replace(/\(human/i, "(real player").replace(/\s*\(\)/, ""));
   if (others.length) lines.push(`Other players here: ${others.join("; ")}.`);
   const events = list(req.events, 5, 110);
   if (events.length) lines.push(`Recent events (newest first): ${events.join(" | ")}.`);

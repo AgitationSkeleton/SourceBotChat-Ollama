@@ -109,7 +109,9 @@ test("reserves bot and human labels for identity conversations", () => {
   const kill = { event: "killed_human", human_text: "weapon=rocket launcher" };
   const identity = { event: "player_chat", human_text: "r u a bot?" };
   assert.equal(hasUnpromptedIdentityLabel(kill, "another human sent back to spawn"), true);
-  assert.equal(hasUnpromptedIdentityLabel(kill, "sit down, bot"), true);
+  // Calling someone a bot is ordinary trash talk; only self-labels and "human" talk break character.
+  assert.equal(hasUnpromptedIdentityLabel(kill, "sit down, bot"), false);
+  assert.equal(hasUnpromptedIdentityLabel(kill, "i'm just a bot doing my job"), true);
   assert.equal(hasUnpromptedIdentityLabel(kill, "back to spawn with you"), false);
   assert.equal(hasUnpromptedIdentityLabel(identity, "yeah, I'm a bot"), false);
 });

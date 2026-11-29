@@ -44,7 +44,7 @@ function parseBC3(parts) {
       hostname: field(kv.host, 96), humans: int(kv.humans), bots: int(kv.bots),
       leader_name: field(kv.leader, 48), leader_score: int(kv.lscore), time_left: int(kv.tleft),
       team_scores: Object.keys(teamScores).length ? teamScores : undefined,
-      events, roster, shadow: false
+      addressed: kv.addr === "1", events, roster, shadow: false
     }
   };
 }

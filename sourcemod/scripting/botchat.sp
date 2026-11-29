@@ -3,7 +3,7 @@
 #include <ripext>
 #include <clientprefs>
 
-#define PLUGIN_VERSION "0.4.0"
+#define PLUGIN_VERSION "0.4.1"
 #define MAX_REPLY 192
 #define MAX_EVENTS 6
 
@@ -77,18 +77,18 @@ public void OnPluginStart()
     g_HumanCooldown = CreateConVar("sm_botchat_human_cooldown", "2.0", "Minimum seconds before one human can trigger another reply", 0, true, 2.0);
     g_DirectCooldown = CreateConVar("sm_botchat_direct_cooldown", "1.0", "Minimum seconds before one human can trigger another direct reply", 0, true, 1.0);
     g_ChatChance = CreateConVar("sm_botchat_chat_chance", "1.0", "Chance to react to non-direct player chat", 0, true, 0.0, true, 1.0);
-    g_EventChance = CreateConVar("sm_botchat_event_chance", "0.05", "Chance to react to ambient game events (spawns)", 0, true, 0.0, true, 1.0);
-    g_ObjectiveChance = CreateConVar("sm_botchat_objective_chance", "0.40", "Chance to react to objective events", 0, true, 0.0, true, 1.0);
+    g_EventChance = CreateConVar("sm_botchat_event_chance", "0.08", "Chance to react to ambient game events (spawns)", 0, true, 0.0, true, 1.0);
+    g_ObjectiveChance = CreateConVar("sm_botchat_objective_chance", "0.50", "Chance to react to objective events", 0, true, 0.0, true, 1.0);
     g_StaleSeconds = CreateConVar("sm_botchat_stale_seconds", "10.0", "Discard responses older than this", 0, true, 2.0, true, 30.0);
     g_Shadow = CreateConVar("sm_botchat_shadow", "1", "Generate and log but do not show or relay replies", 0, true, 0.0, true, 1.0);
     g_DenyNames = CreateConVar("sm_botchat_deny_names", "SourceTV,SERVERBLIGHT", "Comma-separated bot-name fragments to exclude");
     g_Secret = CreateConVar("sm_botchat_secret", "", "Shared broker authentication secret", FCVAR_PROTECTED);
     g_DebugLog = CreateConVar("sm_botchat_debug_log", "0", "Log BotChat request-path diagnostics", 0, true, 0.0, true, 1.0);
-    g_AmbientMin = CreateConVar("sm_botchat_ambient_min", "45.0", "Minimum seconds between ambient conversation attempts", 0, true, 10.0);
-    g_AmbientMax = CreateConVar("sm_botchat_ambient_max", "90.0", "Maximum seconds between ambient conversation attempts", 0, true, 10.0);
-    g_BotReplyChance = CreateConVar("sm_botchat_bot_reply_chance", "0.40", "Chance another bot replies to ambient bot dialogue", 0, true, 0.0, true, 1.0);
-    g_BotChainMax = CreateConVar("sm_botchat_bot_chain_max", "1", "Maximum bot replies after an ambient opener", 0, true, 0.0, true, 4.0);
-    g_BotKillChance = CreateConVar("sm_botchat_bot_kill_chance", "0.08", "Chance to generate bot-versus-bot kill banter", 0, true, 0.0, true, 1.0);
+    g_AmbientMin = CreateConVar("sm_botchat_ambient_min", "25.0", "Minimum seconds between ambient conversation attempts", 0, true, 10.0);
+    g_AmbientMax = CreateConVar("sm_botchat_ambient_max", "45.0", "Maximum seconds between ambient conversation attempts", 0, true, 10.0);
+    g_BotReplyChance = CreateConVar("sm_botchat_bot_reply_chance", "0.50", "Chance another bot replies to ambient bot dialogue", 0, true, 0.0, true, 1.0);
+    g_BotChainMax = CreateConVar("sm_botchat_bot_chain_max", "2", "Maximum bot replies after an ambient opener", 0, true, 0.0, true, 4.0);
+    g_BotKillChance = CreateConVar("sm_botchat_bot_kill_chance", "0.12", "Chance to generate bot-versus-bot kill banter", 0, true, 0.0, true, 1.0);
     g_MonsterChance = CreateConVar("sm_botchat_monster_chance", "0.60", "Chance a bot reacts when a monster appears or kills someone", 0, true, 0.0, true, 1.0);
     g_VoiceChance = CreateConVar("sm_botchat_voice_chance", "0.60", "Chance to answer a human voice command", 0, true, 0.0, true, 1.0);
     g_VoiceCooldown = CreateConVar("sm_botchat_voice_cooldown", "5.0", "Minimum seconds before one human can trigger another voice-command reply", 0, true, 1.0);
@@ -241,6 +241,8 @@ public void OnClientSayCommand_Post(int client, const char[] command, const char
     if (!g_Enable.BoolValue || !IsHuman(client) || args[0] == '!' || args[0] == '/') return;
     g_LastHumanActivity = GetEngineTime();
     int bot = FindAddressedBot(args);
+    // A line aimed at another human player is their conversation, not ours.
+    if (bot <= 0 && IsTalkingToOtherHuman(client, args)) return;
     bool continuing = GetEngineTime() - g_LastConversationAt[client] < 90.0;
     bool direct = bot > 0 || continuing || IsConversationBait(args);
     float cooldown = direct ? g_DirectCooldown.FloatValue : g_HumanCooldown.FloatValue;
@@ -405,11 +407,86 @@ bool IsConversationBait(const char[] text)
         StrContains(text, "wtf", false) != -1 || IsSmacktalk(text);
 }
 
+// ---------- addressing by name / nickname ----------
+
+bool IsCommonWord(const char[] w)
+{
+    static const char common[][] = { "the", "and", "bot", "bots", "guy", "man", "mr", "dr", "big", "lil", "little", "one", "you",
+        "not", "even", "with", "for", "are", "its", "his", "her", "this", "that", "from", "have", "what", "who", "how", "hey",
+        "yes", "real", "player", "game", "team", "red", "blu", "blue", "tf", "of", "in", "is", "my", "me", "your", "our", "all",
+        "lol", "just", "here", "there", "when", "why", "where", "can", "get", "got", "good", "bad", "nice" };
+    for (int i = 0; i < sizeof(common); i++) if (StrEqual(w, common[i])) return true;
+    return false;
+}
+
+void LowerAlnum(const char[] src, char[] dst, int maxlen, bool keepSpaces)
+{
+    int j;
+    for (int i = 0; src[i] && j < maxlen - 1; i++) {
+        int c = CharToLower(src[i]);
+        if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) dst[j++] = c;
+        else if (keepSpaces && j > 0 && dst[j - 1] != ' ') dst[j++] = ' ';
+    }
+    dst[j] = 0;
+}
+
+// How strongly a chat line addresses this client by full name, a name word or a nickname prefix.
+int AddressScore(const char[] textWords, int wordCount, char[][] words, int client)
+{
+    char name[64], lname[64], compact[64], tokens[8][32];
+    GetClientName(client, name, sizeof(name));
+    LowerAlnum(name, lname, sizeof(lname), true);
+    LowerAlnum(name, compact, sizeof(compact), false);
+    if (strlen(compact) < 3) return 0;
+    int score;
+    char padded[300]; Format(padded, sizeof(padded), " %s ", textWords);
+    char needle[70]; Format(needle, sizeof(needle), " %s ", lname);
+    if (StrContains(padded, needle) != -1) score = 100;
+    int tokenCount = ExplodeString(lname, " ", tokens, sizeof(tokens), sizeof(tokens[]));
+    for (int w = 0; w < wordCount; w++) {
+        int wl = strlen(words[w]);
+        if (wl < 3 || IsCommonWord(words[w])) continue;
+        if (StrEqual(words[w], compact)) score = score > 95 ? score : 95;
+        else if (wl >= 4 && StrContains(compact, words[w]) == 0) score = score > 60 + wl ? score : 60 + wl;
+        for (int t = 0; t < tokenCount; t++) {
+            int tl = strlen(tokens[t]);
+            if (tl < 3 || IsCommonWord(tokens[t])) continue;
+            if (StrEqual(words[w], tokens[t])) score = score > 70 + tl ? score : 70 + tl;
+            else if (wl >= 4 && StrContains(tokens[t], words[w]) == 0) score = score > 50 + wl ? score : 50 + wl;
+        }
+    }
+    return score;
+}
+
+// Best-addressed client among bots (wantBots) or humans other than `speaker`; 0 if none.
+int FindAddressed(const char[] text, bool wantBots, int speaker, int &bestScore)
+{
+    char lowered[256], words[24][32];
+    LowerAlnum(text, lowered, sizeof(lowered), true);
+    int wordCount = ExplodeString(lowered, " ", words, sizeof(words), sizeof(words[]));
+    int best; bestScore = 0;
+    for (int i = 1; i <= MaxClients; i++) {
+        if (i == speaker || !IsClientInGame(i)) continue;
+        if (wantBots ? !IsEligibleBotIgnoringCooldown(i) : (IsFakeClient(i) || IsClientSourceTV(i))) continue;
+        int s = AddressScore(lowered, wordCount, words, i);
+        if (s > bestScore) { bestScore = s; best = i; }
+    }
+    return bestScore >= 50 ? best : 0;
+}
+
 int FindAddressedBot(const char[] text)
 {
-    char name[64];
-    for (int i = 1; i <= MaxClients; i++) if (IsEligibleBot(i)) { GetClientName(i, name, sizeof(name)); if (strlen(name) >= 3 && StrContains(text, name, false) != -1) return i; }
-    return 0;
+    int score;
+    return FindAddressed(text, true, 0, score);
+}
+
+// True when the line names another human player more clearly than any bot.
+bool IsTalkingToOtherHuman(int speaker, const char[] text)
+{
+    int botScore, humanScore;
+    FindAddressed(text, true, speaker, botScore);
+    int other = FindAddressed(text, false, speaker, humanScore);
+    return other > 0 && humanScore > botScore;
 }
 
 int SelectConversationBot(int human)
@@ -1005,6 +1082,7 @@ void RequestReplyContext(int bot, int human, const char[] eventName, const char[
     body.SetInt("bot_serial", GetClientSerial(bot)); body.SetString("bot_name", botName); body.SetInt("bot_team", team);
     body.SetInt("bot_class", classId); body.SetString("bot_model", model); body.SetString("human_name", humanName);
     body.SetString("human_text", humanText); body.SetBool("shadow", g_Shadow.BoolValue);
+    if (StrEqual(eventName, "player_chat") && FindAddressedBot(humanText) == bot) body.SetBool("addressed", true);
     if (StrEqual(eventName, "voice_command") && g_VoiceMenu >= 0) { body.SetInt("voice_menu", g_VoiceMenu); body.SetInt("voice_item", g_VoiceItem); }
     g_VoiceMenu = -1; g_VoiceItem = -1;
     AddSnapshot(body, bot, human);

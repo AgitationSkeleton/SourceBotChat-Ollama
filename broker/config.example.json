@@ -11,8 +11,8 @@
   "replyDelayMinMs": 300,
   "replyDelayMaxMs": 1200,
   "temperature": 0.9,
-  "backgroundPerMinute": 1.2,
-  "backgroundBurst": 3,
+  "backgroundPerMinute": 2.4,
+  "backgroundBurst": 5,
   "sharedSecret": "CHANGE_ME_ON_DEPLOY",
   "discord": {
     "enabled": false,

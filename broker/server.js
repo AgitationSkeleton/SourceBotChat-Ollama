@@ -5,7 +5,7 @@ const dgram = require("node:dgram");
 const fs = require("node:fs");
 const path = require("node:path");
 const lib = require("./lib");
-const { clean, sanitizeReply: sanitize, classifyChatIntent, matchesChatIntent, isNearDuplicate, isConversationOptOut, isUnsafeSpellingRequest } = lib;
+const { clean, sanitizeReply: sanitize, classifyChatIntent, matchesChatIntent, isNearDuplicate, isConversationOptOut, isUnsafeSpellingRequest, naturalCase } = lib;
 const persona = require("./persona");
 const prompt = require("./prompt");
 const { Memory } = require("./memory");
@@ -26,8 +26,15 @@ const activeServers = new Set();
 const lastHumanActivity = new Map();
 const auditPath = process.env.BOTCHAT_AUDIT || path.join(root, "conversation-audit.jsonl");
 const INTERACTIVE = new Set(["player_chat", "voice_command", "admin_test"]);
-const BG_PER_MIN = Number(config.backgroundPerMinute) || 1.2;
-const BG_BURST = Number(config.backgroundBurst) || 3;
+const BG_PER_MIN = Number(config.backgroundPerMinute) || 2.4;
+const BG_BURST = Number(config.backgroundBurst) || 5;
+
+// Names whose real casing should survive naturalCase: the player, bots in the roster, the leader.
+function namesFor(req) {
+  const names = [clean(req.human_name, 48), clean(req.bot_name, 48), clean(req.leader_name, 48)];
+  for (const entry of Array.isArray(req.roster) ? req.roster : []) names.push(clean(entry, 60).replace(/\s*\(.*$/, ""));
+  return names.filter(Boolean);
+}
 let busy = false;
 let busySince = 0;
 let consecutiveGenerationErrors = 0;
@@ -125,12 +132,18 @@ async function generate(req) {
   return { line: "", who };
 }
 
+// Discord rejects webhook usernames containing "clyde" or "discord" (HTTP 400), e.g. a bot named Clyde.
+function webhookName(name) {
+  const value = clean(name, 64).replace(/clyde/gi, m => m.slice(0, 4) + "е").replace(/discord/gi, m => m.slice(0, 4) + "0rd");
+  return value.length >= 1 ? value.slice(0, 80) : "Bot";
+}
+
 async function relayDiscord(req, line) {
   const targetId = clean(req.relay_id || req.server_id, 64);
   const target = config.discord?.enabled && config.discord?.servers?.[targetId];
   if (!target) return;
   const body = JSON.stringify(target.webhookUrl
-    ? { username: clean(req.bot_name, 64), content: line, allowed_mentions: { parse: [] } }
+    ? { username: webhookName(req.bot_name), content: line, allowed_mentions: { parse: [] } }
     : { content: `**${clean(req.bot_name, 64)}:** ${line}`, allowed_mentions: { parse: [] } });
   const url = target.webhookUrl || (target.botToken && target.channelId ? `https://discord.com/api/v10/channels/${target.channelId}/messages` : "");
   if (!url) return;
@@ -189,7 +202,7 @@ async function drain() {
     const started = Date.now();
     const factual = liveFacts.answer(job.body);
     const result = factual !== null ? { line: sanitizeReply(factual), who: persona.resolve(job.body) } : await generate(job.body);
-    const line = result.line;
+    const line = result.line ? naturalCase(result.line, namesFor(job.body)) : "";
     const wait = typingDelay(line) - (Date.now() - started);
     if (line && wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
     if (job.isCancelled()) { job.resolve(""); return; }
@@ -216,6 +229,14 @@ function enqueue(body, isCancelled = () => false) {
   if (playerChat && isUnsafeSpellingRequest(body.human_text)) {
     audit({ type: "blocked_spelling", server_id: id, event });
     return Promise.resolve("not spelling that out");
+  }
+  // One-word acknowledgements ("k", "ok", "lol") rarely need a reply unless a bot was named
+  // or the player is mid-conversation with one.
+  if (playerChat && !body.addressed && /^(?:k+|ok+|okay|kk|no+|nah|yes|ya|yea|yeah|yep|lol+|lmao|xd+|gg|wp|ty|np|hm+|uh+|\?+|\.+|!+)[.!?]*$/i.test(clean(body.human_text, 40))
+      && !memory.thread(id, clean(body.human_name, 64)).length && Math.random() < 0.85) {
+    lastHumanActivity.set(id, Date.now());
+    audit({ type: "trivial_skipped", server_id: id, event, human: clean(body.human_text, 40) });
+    return Promise.resolve("");
   }
   if (playerChat) lastHumanActivity.set(id, Date.now());
   else if (!interactive && Date.now() - (lastHumanActivity.get(id) || 0) < 12000) {
@@ -317,4 +338,4 @@ function start() {
 
 if (require.main === module) start();
 
-module.exports = { generate, enqueue, memory, config, start };
+module.exports = { generate, enqueue, memory, config, start, webhookName };

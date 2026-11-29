@@ -4,7 +4,7 @@
 #include <sockets>
 
 #define PLUGIN "GoldSrc Bot Chat"
-#define VERSION "2.0.0"
+#define VERSION "2.1.0"
 #define MAX_PACKET 1400
 #define MAX_REPLY 180
 #define MAX_SAYTEXT 191
@@ -36,8 +36,8 @@ public plugin_init()
     g_cvarServerCooldown = register_cvar("amx_botchat_server_cooldown", "3.0");
     g_cvarBotCooldown = register_cvar("amx_botchat_bot_cooldown", "8.0");
     g_cvarHumanCooldown = register_cvar("amx_botchat_human_cooldown", "2.0");
-    g_cvarAmbientMin = register_cvar("amx_botchat_ambient_min", "60.0");
-    g_cvarAmbientMax = register_cvar("amx_botchat_ambient_max", "120.0");
+    g_cvarAmbientMin = register_cvar("amx_botchat_ambient_min", "40.0");
+    g_cvarAmbientMax = register_cvar("amx_botchat_ambient_max", "80.0");
 
     register_clcmd("say", "on_say");
     register_clcmd("say_team", "on_say");
@@ -153,7 +153,10 @@ public on_say(id)
         return PLUGIN_CONTINUE;
     }
 
-    new bot = select_conversation_bot(id);
+    new bot = find_addressed(text, 1, id);
+    // A line aimed at another human player is their conversation, not ours.
+    if (bot <= 0 && find_addressed(text, 0, id) > 0) return PLUGIN_CONTINUE;
+    if (bot <= 0) bot = select_conversation_bot(id);
     if (bot > 0) {
         g_lastHumanChat[id] = now;
         g_conversationBotUserid[id] = get_user_userid(bot);
@@ -218,7 +221,8 @@ public service_queue()
     new human = find_userid(g_queuedHumanUserid);
     if (!is_human(human)) { g_queuedHumanUserid = 0; return; }
     if (now - g_lastHumanChat[human] < get_pcvar_float(g_cvarHumanCooldown)) return;
-    new bot = select_conversation_bot(human);
+    new bot = find_addressed(g_queuedText, 1, human);
+    if (bot <= 0) bot = select_conversation_bot(human);
     if (bot <= 0) return;
     static text[192]; copy(text, charsmax(text), g_queuedText);
     g_queuedHumanUserid = 0;
@@ -331,6 +335,7 @@ stock send_request(bot, human, const eventName[], const sourceText[])
         formatex(entry, charsmax(entry), "%s (%ds ago)", g_eventText[id], floatround(now - g_eventTime[id], floatround_floor));
         add_kv(packet, len, "ev", entry);
     }
+    if (equal(eventName, "player_chat") && find_addressed(sourceText, 1, human) == bot) add_kv_num(packet, len, "addr", 1);
     copy(text, charsmax(text), sourceText);
     add_kv(packet, len, "text", text);
 
@@ -363,6 +368,70 @@ stock select_bot(exclude)
         }
     }
     return count ? candidates[random_num(0, count - 1)] : 0;
+}
+
+// Lowercase letters/digits, other characters become single spaces.
+stock lower_words(const src[], dst[], len)
+{
+    new i, j, c;
+    for (i = 0; src[i] && j < len - 1; i++) {
+        c = src[i];
+        if (c >= 'A' && c <= 'Z') c += 32;
+        if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) dst[j++] = c;
+        else if (j > 0 && dst[j - 1] != ' ') dst[j++] = ' ';
+    }
+    dst[j] = 0;
+}
+
+stock is_common_word(const w[])
+{
+    static const common[][] = { "the", "and", "bot", "guy", "man", "big", "lil", "you", "not", "with", "for", "are", "its",
+        "this", "that", "what", "who", "how", "hey", "yes", "real", "player", "game", "team", "my", "your", "all", "lol", "just", "here" };
+    for (new i = 0; i < sizeof(common); i++) if (equal(w, common[i])) return 1;
+    return 0;
+}
+
+// Score how clearly the chat line addresses client `id` (full name, name word, or nickname prefix).
+stock address_score(const words[], id)
+{
+    static name[64], lname[64], compact[64], word[32], token[32], restw[256], restt[64];
+    get_user_name(id, name, charsmax(name));
+    lower_words(name, lname, charsmax(lname));
+    copy(compact, charsmax(compact), lname); replace_all(compact, charsmax(compact), " ", "");
+    if (strlen(compact) < 3) return 0;
+    new score = 0, wl, tl;
+    copy(restw, charsmax(restw), words);
+    while (restw[0]) {
+        strtok(restw, word, charsmax(word), restw, charsmax(restw), ' ', 1);
+        wl = strlen(word);
+        if (wl < 3 || is_common_word(word)) continue;
+        if (equal(word, compact)) score = max(score, 95);
+        else if (wl >= 4 && containi(compact, word) == 0) score = max(score, 60 + wl);
+        copy(restt, charsmax(restt), lname);
+        while (restt[0]) {
+            strtok(restt, token, charsmax(token), restt, charsmax(restt), ' ', 1);
+            tl = strlen(token);
+            if (tl < 3 || is_common_word(token)) continue;
+            if (equal(word, token)) score = max(score, 70 + tl);
+            else if (wl >= 4 && containi(token, word) == 0) score = max(score, 50 + wl);
+        }
+    }
+    return score;
+}
+
+// Best-addressed bot (wantBots=1) or other human (0); 0 when nobody is clearly named.
+stock find_addressed(const text[], wantBots, speaker)
+{
+    static words[256];
+    lower_words(text, words, charsmax(words));
+    new best = 0, bestScore = 0, s, id;
+    for (id = 1; id <= g_maxPlayers; id++) {
+        if (id == speaker || !is_user_connected(id) || is_user_hltv(id)) continue;
+        if (wantBots ? !is_bot(id) : !is_human(id)) continue;
+        s = address_score(words, id);
+        if (s > bestScore) { bestScore = s; best = id; }
+    }
+    return bestScore >= 50 ? best : 0;
 }
 
 stock select_conversation_bot(human)

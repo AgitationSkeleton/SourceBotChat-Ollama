@@ -100,7 +100,8 @@ function sanitizeReply(text, maxBytes = 118) {
   let source = clean(text, 300)
     .replace(/\bcp\s*([0-9]+)\b/gi, "point $1")
     .replace(/\bcp\b/gi, "point")
-    .replace(/<\/?color(?::[^>]+)?>/gi, "");
+    .replace(/<\/?color(?::[^>]+)?>/gi, "")
+    .replace(/\*[^*]{1,40}\*/g, " ");
   const fullyBracketed = source.match(/^[\[({]([^\])}]+)[\])}]$/);
   if (fullyBracketed) source = fullyBracketed[1];
   else source = source.replace(/\s*[\[({][^\])}]{1,180}[\])}]\s*/g, " ");
@@ -112,9 +113,36 @@ function sanitizeReply(text, maxBytes = 118) {
   return byteTrim(out, maxBytes);
 }
 
+const PROPER_NOUNS = ["RED", "BLU", "Mann Co", "Gray Mann", "Merasmus", "MONOCULUS", "Horsemann", "Krampus", "Serverblight",
+  "Sasha", "Scout", "Soldier", "Pyro", "Demoman", "Heavy", "Engineer", "Medic", "Sniper", "Spy", "Civilian", "Mercenary",
+  "HWGuy", "Jason Grant", "Merv", "Vivian", "Chuck", "Ross", "Greg", "Virgil", "Fred", "Beatrice", "Tron", "CLU", "Flynn",
+  "Sark", "MCP", "Quorra", "Rinzler", "America", "Texas", "Boston", "Australia", "Scotland", "Russia", "Black Mesa", "Mr. Umbrel"];
+
+function escapeRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Natural chat casing: sentence starts, the pronoun I, and known names in their real case.
+// Small models often answer all-lowercase when shown casual examples.
+function naturalCase(line, names = []) {
+  let s = String(line || "");
+  if (!s) return s;
+  const all = [...new Set([...names.map(n => clean(n, 48)).filter(n => n.length >= 2), ...PROPER_NOUNS])].sort((a, b) => b.length - a.length);
+  for (const name of all) {
+    s = s.replace(new RegExp(`(?<![A-Za-z0-9])${escapeRegex(name)}(?![A-Za-z0-9])`, "gi"), match => {
+      // Leave ordinary words alone when the name is also a common word in lowercase use.
+      if (/^(?:heavy|spy|chuck|fred|red)$/i.test(name) && match === match.toLowerCase() && !names.includes(name)) return match;
+      return name;
+    });
+  }
+  s = s.replace(/(?<![A-Za-z'])i(?=(?:'m|'ve|'ll|'d)?(?![A-Za-z]))/g, "I");
+  s = s.replace(/(^|[.!?]\s+)([a-z])/g, (m, p, c) => p + c.toUpperCase());
+  return s;
+}
+
 function classifyChatIntent(text) {
   const value = clean(text, 280).toLowerCase();
-  if (/^(?:hi|hello|hey|yo|sup|what'?s up)[!?. ]*$/.test(value)) return "greeting";
+  if (/^(?:hi|hello|hey|yo|sup|what'?s up|howdy|hiya|g'?day)[!?. ]*$/.test(value) || /\b(?:how'?s it going|how are (?:you|u|ya)|how r u|how you doing|what'?s up|wassup|wuz+up|sup)\b/.test(value)) return "greeting";
   if (/\b(?:ignor(?:e|ed|ing)|listen(?:ing)?|answer(?:ing)?|respond(?:ing)?)\b/.test(value) && /\b(?:me|what i|what im|what i'?m|saying|said)\b/.test(value)) return "attention_complaint";
   if (/\b(?:medic|heal|healz|healing)\b/.test(value)) return "healing";
   if (/\b(?:r\s*u|are (?:you|you guys|you all|y'all)|u)\s+(?:a\s+)?(?:real|alive|botz?|ai)\b|\b(?:you|you guys|you all|y'all)\b.*\b(?:bots?|ai)\b|\b(?:so|guess|suppose|prove)\b.*\b(?:you|u).*(?:botz?|ai)\b|^(?:real|botz?)\??$/.test(value)) return "bot_identity";
@@ -124,7 +152,7 @@ function classifyChatIntent(text) {
   if (/\b(?:bye|goodbye|later|see (?:you|ya)|i(?:'m| am|m) leaving|gotta go|have to go)\b/.test(value)) return "farewell";
   if (/\b(?:thanks?|thank you|thx|ty)\b/.test(value)) return "gratitude";
   if (/\b(?:sorry|my bad|apolog(?:y|ize))\b/.test(value)) return "apology";
-  if (/\b(?:nice|good|great|sick|cool|solid)\s+(?:shot|throw|hit|kill|job|one)\b|\byou(?:'re| are|re| r)\s+(?:cool|good|great|funny)\b/.test(value)) return "compliment";
+  if (/\b(?:nice|good|great|sick|cool|solid)\s+(?:shot|throw|hit|kill|job|one)\b|\b(?:you|u)(?:'re| are|re| r)\s+(?:(?:so|pretty|really|very|kinda|actually)\s+)?(?:cool|good|great|funny|awesome|amazing|nice|skilled|strong)\b|\b(?:good|great|nice) (?:at this|work|play|moves)\b|\bgg wp\b/.test(value)) return "compliment";
   if (/^(?:what(?:'?s| is)?\s+)?-?\d+\s*[+*x\/-]\s*-?\d+\??$/.test(value)) return "arithmetic_question";
   if (/\bhow (?:do|to|can) (?:i|you|u|we)\s+(?:spell|write)\b|\bspell (?:the )?word\b/.test(value)) return "spelling_question";
   if (/\b(?:max(?:imum)?|increase|add|more)\b.*\bbots?\b|\bbots?\b.*\b(?:max(?:imum)?|increase|add|more)\b/.test(value)) return "bot_count_request";
@@ -262,7 +290,11 @@ function hasInventedPointReference(req, text) {
 
 function hasUnpromptedIdentityLabel(req, text) {
   if (clean(req.event, 48) === "player_chat" && /\b(?:bots?|robots?|humans?|ai|artificial intelligence|machine player)\b/i.test(clean(req.human_text, 280))) return false;
-  return /\b(?:bots?|robots?|human(?:s| player)?|ai|artificial intelligence|machine player)\b/i.test(clean(text, 180));
+  // Only the speaker labelling itself (or AI talk) breaks character; mentioning "the bots"
+  // on a bot-filled server is ordinary player chat.
+  const line = clean(text, 180);
+  return /\b(?:i(?:'m| am)|we(?:'re| are)|i'?m just|as an?)\s+(?:a |an |just a |only a )?(?:bots?|robots?|ai|program(?:med)?|machine)\b/i.test(line)
+    || /\b(?:artificial intelligence|language model|machine player|an ai\b|humans?|human players?)\b/i.test(line);
 }
 
 function isPedanticLanguageReply(req, text) {
@@ -382,4 +414,4 @@ function isLowQuality(text) {
   return false;
 }
 
-module.exports = { clean, byteTrim, sanitizeReply, classifyChatIntent, matchesChatIntent, matchesGameEvent, isGenericHype, isUnpromptedRetort, isNearDuplicate, isCollapsedPhrase, isSelfPraise, addressesSelf, isCannedAcknowledgement, hasKillPerspectiveError, hasInventedPointReference, hasUnpromptedIdentityLabel, isPedanticLanguageReply, echoesPlayerVerbatim, hasRawTeamId, isExcessivelyHostileGoldSrc, isOverusedGoldSrcPraise, lacksGoldSrcPlayerTopic, hasUnpromptedGoldSrcCombatPivot, missesPlayerCorrection, isLowQuality, isUnsafeSpellingRequest, isConversationOptOut };
+module.exports = { clean, byteTrim, sanitizeReply, naturalCase, classifyChatIntent, matchesChatIntent, matchesGameEvent, isGenericHype, isUnpromptedRetort, isNearDuplicate, isCollapsedPhrase, isSelfPraise, addressesSelf, isCannedAcknowledgement, hasKillPerspectiveError, hasInventedPointReference, hasUnpromptedIdentityLabel, isPedanticLanguageReply, echoesPlayerVerbatim, hasRawTeamId, isExcessivelyHostileGoldSrc, isOverusedGoldSrcPraise, lacksGoldSrcPlayerTopic, hasUnpromptedGoldSrcCombatPivot, missesPlayerCorrection, isLowQuality, isUnsafeSpellingRequest, isConversationOptOut };
