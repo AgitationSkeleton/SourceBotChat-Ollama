@@ -27,6 +27,8 @@ const activeServers = new Set();
 const lastHumanActivity = new Map();
 const auditPath = process.env.BOTCHAT_AUDIT || path.join(root, "conversation-audit.jsonl");
 const INTERACTIVE = new Set(["player_chat", "voice_command", "admin_test"]);
+// Reactions to a human's kill/death answer that player directly: no background budget or human-chat deferral.
+const RESPONSIVE = new Set(["killed_human", "killed_by_human"]);
 // Voice calls: actionable ones always get an answer, social ones sometimes, and a player
 // spamming the same call (e.g. Battle cry x50) does not get a reply every time.
 const ACTIONABLE_VOICE = new Set(["MEDIC", "CLOAKEDSPY", "SENTRYAHEAD", "HELP", "INCOMING", "TELEPORTERHERE", "DISPENSERHERE", "SENTRYHERE", "ACTIVATECHARGE", "CHARGEREADY"]);
@@ -230,7 +232,9 @@ async function drain() {
     const started = Date.now();
     const factual = liveFacts.answer(job.body);
     const result = factual !== null ? { line: sanitizeReply(factual), who: persona.resolve(job.body) } : await generate(job.body);
-    const line = result.line ? naturalCase(result.line, namesFor(job.body)) : "";
+    // Bots may shout back at a shouting player (or bot), and occasionally on their own; otherwise caps are toned down.
+    const allowShout = lib.isShouting(job.body.human_text) || Math.random() < 0.12;
+    const line = result.line ? naturalCase(result.line, namesFor(job.body), { allowShout }) : "";
     const wait = typingDelay(line) - (Date.now() - started);
     if (line && wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
     if (job.isCancelled()) { job.resolve(""); return; }
@@ -274,11 +278,11 @@ function enqueue(body, isCancelled = () => false) {
     }
   }
   if (playerChat) lastHumanActivity.set(id, Date.now());
-  else if (!interactive && Date.now() - (lastHumanActivity.get(id) || 0) < 8000) {
+  else if (!interactive && !RESPONSIVE.has(event) && Date.now() - (lastHumanActivity.get(id) || 0) < 8000) {
     audit({ type: "background_deferred_for_human", server_id: id, event });
     return Promise.resolve("");
   }
-  if (!interactive && !memory.takeBackground(id, BG_PER_MIN, BG_BURST)) {
+  if (!interactive && !RESPONSIVE.has(event) && !memory.takeBackground(id, BG_PER_MIN, BG_BURST)) {
     audit({ type: "background_budget", server_id: id, event });
     return Promise.resolve("");
   }

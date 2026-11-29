@@ -132,8 +132,17 @@ function deShout(s) {
   return s.replace(/\b[A-Z][A-Z']+(?:[\s,!?.-]+[A-Z][A-Z']+)+\b/g, run => run.replace(/[A-Z][A-Z']*/g, w => /^(?:RED|BLU|GG|MVM|TF|OK)$/.test(w) ? w : w.toLowerCase()));
 }
 
-function naturalCase(line, names = []) {
-  let s = deShout(String(line || ""));
+// True when a message is mostly capitals ("WTF THAT WAS CHEAP").
+function isShouting(text) {
+  const letters = String(text || "").replace(/[^A-Za-z]/g, "");
+  return letters.length >= 4 && letters.replace(/[^A-Z]/g, "").length / letters.length > 0.7;
+}
+
+// allowShout: keep an all-caps line as is (the bot is joining a shouting player, or a rare big moment).
+function naturalCase(line, names = [], opts = {}) {
+  let s = String(line || "");
+  if (opts.allowShout && isShouting(s)) return s;
+  s = deShout(s);
   if (!s) return s;
   const all = [...new Set([...names.map(n => clean(n, 48)).filter(n => n.length >= 2), ...PROPER_NOUNS])].sort((a, b) => b.length - a.length);
   for (const name of all) {
@@ -424,4 +433,4 @@ function isLowQuality(text) {
   return false;
 }
 
-module.exports = { clean, byteTrim, sanitizeReply, naturalCase, classifyChatIntent, matchesChatIntent, matchesGameEvent, isGenericHype, isUnpromptedRetort, isNearDuplicate, isCollapsedPhrase, isSelfPraise, addressesSelf, isCannedAcknowledgement, hasKillPerspectiveError, hasInventedPointReference, hasUnpromptedIdentityLabel, isPedanticLanguageReply, echoesPlayerVerbatim, hasRawTeamId, isExcessivelyHostileGoldSrc, isOverusedGoldSrcPraise, lacksGoldSrcPlayerTopic, hasUnpromptedGoldSrcCombatPivot, missesPlayerCorrection, isLowQuality, isUnsafeSpellingRequest, isConversationOptOut };
+module.exports = { clean, byteTrim, sanitizeReply, naturalCase, isShouting, classifyChatIntent, matchesChatIntent, matchesGameEvent, isGenericHype, isUnpromptedRetort, isNearDuplicate, isCollapsedPhrase, isSelfPraise, addressesSelf, isCannedAcknowledgement, hasKillPerspectiveError, hasInventedPointReference, hasUnpromptedIdentityLabel, isPedanticLanguageReply, echoesPlayerVerbatim, hasRawTeamId, isExcessivelyHostileGoldSrc, isOverusedGoldSrcPraise, lacksGoldSrcPlayerTopic, hasUnpromptedGoldSrcCombatPivot, missesPlayerCorrection, isLowQuality, isUnsafeSpellingRequest, isConversationOptOut };

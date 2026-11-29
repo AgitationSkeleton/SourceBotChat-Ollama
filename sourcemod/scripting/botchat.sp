@@ -3,7 +3,7 @@
 #include <ripext>
 #include <clientprefs>
 
-#define PLUGIN_VERSION "0.4.3"
+#define PLUGIN_VERSION "0.4.4"
 #define MAX_REPLY 192
 #define MAX_EVENTS 6
 
@@ -88,9 +88,9 @@ public void OnPluginStart()
     g_DebugLog = CreateConVar("sm_botchat_debug_log", "0", "Log BotChat request-path diagnostics", 0, true, 0.0, true, 1.0);
     g_AmbientMin = CreateConVar("sm_botchat_ambient_min", "25.0", "Minimum seconds between ambient conversation attempts", 0, true, 10.0);
     g_AmbientMax = CreateConVar("sm_botchat_ambient_max", "45.0", "Maximum seconds between ambient conversation attempts", 0, true, 10.0);
-    g_BotReplyChance = CreateConVar("sm_botchat_bot_reply_chance", "0.50", "Chance another bot replies to ambient bot dialogue", 0, true, 0.0, true, 1.0);
-    g_BotChainMax = CreateConVar("sm_botchat_bot_chain_max", "2", "Maximum bot replies after an ambient opener", 0, true, 0.0, true, 4.0);
-    g_BotKillChance = CreateConVar("sm_botchat_bot_kill_chance", "0.12", "Chance to generate bot-versus-bot kill banter", 0, true, 0.0, true, 1.0);
+    g_BotReplyChance = CreateConVar("sm_botchat_bot_reply_chance", "0.60", "Chance another bot replies to ambient bot dialogue", 0, true, 0.0, true, 1.0);
+    g_BotChainMax = CreateConVar("sm_botchat_bot_chain_max", "3", "Maximum bot replies after an ambient opener", 0, true, 0.0, true, 4.0);
+    g_BotKillChance = CreateConVar("sm_botchat_bot_kill_chance", "0.25", "Chance to generate bot-versus-bot kill banter", 0, true, 0.0, true, 1.0);
     g_MonsterChance = CreateConVar("sm_botchat_monster_chance", "0.60", "Chance a bot reacts when a monster appears or kills someone", 0, true, 0.0, true, 1.0);
     g_VoiceChance = CreateConVar("sm_botchat_voice_chance", "0.75", "Chance to answer a human voice command", 0, true, 0.0, true, 1.0);
     g_VoiceCooldown = CreateConVar("sm_botchat_voice_cooldown", "4.0", "Minimum seconds before one human can trigger another voice-command reply", 0, true, 1.0);
@@ -628,7 +628,9 @@ public void Event_PlayerDeath(Event event, const char[] name, bool dontBroadcast
         if (monster >= 0) g_MonsterSeenAt[monster] = GetEngineTime();
     }
 
-    if (!CanGenerateBackground()) return;
+    // A kill involving a human is a reaction to that player, so it ignores the post-chat quiet period.
+    bool humanInvolved = IsHuman(victim) || IsHuman(attacker);
+    if (!(humanInvolved ? CanGenerate() : CanGenerateBackground())) return;
     char details[192];
     if (monster >= 0) {
         if (GetRandomFloat(0.0, 1.0) > g_MonsterChance.FloatValue) return;
@@ -1244,7 +1246,8 @@ public void HTTP_OnComplete(HTTPResponse response, any serial, const char[] erro
     if (g_Shadow.BoolValue) LogMessage("[BotChat shadow] %N: %s", bot, reply);
     else { RenderChat(bot, reply); if (!test) RelayAccepted(bot, reply); }
     g_LastBotChat[bot] = GetEngineTime(); g_LastServerChat = GetEngineTime(); g_LastSpeakerSerial = GetClientSerial(bot);
-    if (!test && !g_Shadow.BoolValue && (StrEqual(g_PendingEvent, "ambient_chat") || StrEqual(g_PendingEvent, "bot_chat")) &&
+    bool chainable = StrEqual(g_PendingEvent, "ambient_chat") || StrEqual(g_PendingEvent, "bot_chat") || StrContains(g_PendingEvent, "killed_") == 0 || StrEqual(g_PendingEvent, "monster_appeared");
+    if (!test && !g_Shadow.BoolValue && chainable &&
         g_PendingChainDepth < g_BotChainMax.IntValue && GetRandomFloat(0.0, 1.0) <= g_BotReplyChance.FloatValue) {
         DataPack pack;
         CreateDataTimer(GetRandomFloat(3.0, 6.0), Timer_BotReply, pack, TIMER_FLAG_NO_MAPCHANGE);

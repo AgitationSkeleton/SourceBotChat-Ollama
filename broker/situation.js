@@ -85,8 +85,9 @@ function describe(req) {
   if (leader && leaderScore !== null && leader === clean(req.bot_name, 48)) lines.push(`You are top of the scoreboard with ${leaderScore}.`);
   // Bots appear by name only so the model doesn't keep talking about "bots".
   const others = list(req.roster, 5, 60).map(e => e.replace(/\((?:bot)(?:,\s*)?/i, "(").replace(/\(human/i, "(real player").replace(/\s*\(\)/, ""));
-  // The roster is not shown: it made bots name-drop other players. Ambient banter topics pick a name explicitly.
-  void others;
+  // Other bots are listed so bots can banter by name; real players are left out so they aren't name-dropped.
+  const botsOnly = others.filter(e => !/\(real player/i.test(e));
+  if (botsOnly.length) lines.push(`Other bots in the match: ${botsOnly.join("; ")}.`);
   const events = list(req.events, 3, 110);
   if (events.length) lines.push(`Recent events (newest first): ${events.join(" | ")}.`);
   return lines;
