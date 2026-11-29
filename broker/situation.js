@@ -63,7 +63,9 @@ function describe(req) {
   const map = clean(req.map, 64);
   const mode = clean(req.mode, 48);
   const left = fmtTime(req.time_left);
-  const where = [hostname && `Server: "${hostname}"`, map && `map ${map}`, mode && !/^(?:unknown|\d+)$/i.test(mode) && `mode: ${mode}`, left && `${left} left on the map`].filter(Boolean);
+  // The hostname is shown only when the player is asking about the server, so bots don't name-drop it.
+  const asksServer = /\b(?:server|hostname|this place|where are we)\b/i.test(clean(req.human_text, 280));
+  const where = [hostname && asksServer && `Server: "${hostname}"`, map && `map ${map}`, mode && !/^(?:unknown|\d+)$/i.test(mode) && `mode: ${mode}`, left && `${left} left on the map`].filter(Boolean);
   if (where.length) lines.push(where.join(", ") + ".");
 
   const team = teamContext(req);
@@ -80,10 +82,11 @@ function describe(req) {
   const humans = num(req.humans), bots = num(req.bots);
   if (humans !== null || bots !== null) if (humans !== null) lines.push(`Real players online: ${humans}.`);
   const leader = clean(req.leader_name, 48), leaderScore = num(req.leader_score);
-  if (leader && leaderScore !== null) lines.push(`Top of the scoreboard: ${leader} with ${leaderScore}.`);
+  if (leader && leaderScore !== null && leader === clean(req.bot_name, 48)) lines.push(`You are top of the scoreboard with ${leaderScore}.`);
   // Bots appear by name only so the model doesn't keep talking about "bots".
   const others = list(req.roster, 5, 60).map(e => e.replace(/\((?:bot)(?:,\s*)?/i, "(").replace(/\(human/i, "(real player").replace(/\s*\(\)/, ""));
-  if (others.length) lines.push(`Other players here: ${others.join("; ")}.`);
+  // The roster is not shown: it made bots name-drop other players. Ambient banter topics pick a name explicitly.
+  void others;
   const events = list(req.events, 3, 110);
   if (events.length) lines.push(`Recent events (newest first): ${events.join(" | ")}.`);
   return lines;

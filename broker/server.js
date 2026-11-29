@@ -13,6 +13,7 @@ const { gameplayKnowledge, isGroundedGameplayReply } = require("./game_knowledge
 const liveFacts = require("./live_facts");
 const { conversationIntent, fallbackFor, isDismissivePlayerReply } = require("./fallbacks");
 const { validateLine } = require("./validate");
+const voice = require("./voice");
 const { parseRequest: parseGoldSrcRequest, parseRelay: parseGoldSrcRelay, formatResponse: formatGoldSrcResponse } = require("./goldsrc_protocol");
 
 const root = __dirname;
@@ -26,6 +27,24 @@ const activeServers = new Set();
 const lastHumanActivity = new Map();
 const auditPath = process.env.BOTCHAT_AUDIT || path.join(root, "conversation-audit.jsonl");
 const INTERACTIVE = new Set(["player_chat", "voice_command", "admin_test"]);
+// Voice calls: actionable ones always get an answer, social ones sometimes, and a player
+// spamming the same call (e.g. Battle cry x50) does not get a reply every time.
+const ACTIONABLE_VOICE = new Set(["MEDIC", "CLOAKEDSPY", "SENTRYAHEAD", "HELP", "INCOMING", "TELEPORTERHERE", "DISPENSERHERE", "SENTRYHERE", "ACTIVATECHARGE", "CHARGEREADY"]);
+const voiceHistory = new Map();
+function voiceShouldReply(id, body) {
+  const concept = voice.conceptFor(body) || clean(body.human_text, 40).toUpperCase();
+  const key = `${id}|${clean(body.human_name, 64).toLowerCase()}`;
+  const now = Date.now();
+  const recent = (voiceHistory.get(key) || []).filter(h => now - h.t < 90000);
+  let chance = ACTIONABLE_VOICE.has(concept) ? 1 : 0.35;
+  if (recent.some(h => h.concept === concept && h.replied)) chance *= 0.15;
+  if (recent.some(h => h.replied && now - h.t < 20000)) chance *= 0.3;
+  const reply = Math.random() < chance;
+  recent.push({ t: now, concept, replied: reply });
+  voiceHistory.set(key, recent.slice(-12));
+  return { reply, concept, chance };
+}
+
 const SOFT_REASONS = new Set(["not_grounded_in_gameplay_facts", "irrelevant_to_intent", "missing_player_topic"]);
 const BG_PER_MIN = Number(config.backgroundPerMinute) || 4;
 const BG_BURST = Number(config.backgroundBurst) || 8;
@@ -246,6 +265,13 @@ function enqueue(body, isCancelled = () => false) {
     lastHumanActivity.set(id, Date.now());
     audit({ type: "trivial_skipped", server_id: id, event, human: clean(body.human_text, 40) });
     return Promise.resolve("");
+  }
+  if (event === "voice_command") {
+    const v = voiceShouldReply(id, body);
+    if (!v.reply) {
+      audit({ type: "voice_damped", server_id: id, event, human_name: clean(body.human_name, 64), concept: v.concept, chance: Math.round(v.chance * 100) / 100 });
+      return Promise.resolve("");
+    }
   }
   if (playerChat) lastHumanActivity.set(id, Date.now());
   else if (!interactive && Date.now() - (lastHumanActivity.get(id) || 0) < 8000) {

@@ -36,6 +36,36 @@ function thirdPersonPlayer(line, humanName) {
   return new RegExp(`\\b${name}(?:'s|'d|'ll| is| was| has| had| wants| needs| thinks| gonna| just| seems| keeps| must)\\b|\\b(?:think|tell|ask|guess|looks like|seems like|is|does|did|can|will)\\s+${name}\\b|\\b${name} here\\b`, "i").test(body);
 }
 
+const NAMES_ALLOWED_EVENTS = new Set(["player_chat", "voice_command", "admin_test", "killed_human", "killed_by_human"]);
+
+// Real players are only named when the bot is answering or fighting that player.
+function namesPlayerUnprompted(line, req) {
+  if (NAMES_ALLOWED_EVENTS.has(clean(req.event, 48))) return false;
+  const humans = [clean(req.human_name, 48)];
+  for (const entry of Array.isArray(req.roster) ? req.roster : []) if (/\((?:human|real player)/i.test(entry)) humans.push(clean(entry, 60).replace(/\s*\(.*$/, ""));
+  return humans.filter(n => n.length >= 3).some(n => {
+    const words = n.split(/[^A-Za-z0-9]+/).filter(w => w.length >= 3);
+    return words.some(w => new RegExp(`(?<![A-Za-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z0-9])`, "i").test(line));
+  });
+}
+
+// The server's brand (hostname before the first "|" or "-") only comes up when a player asks.
+function namesServerUnprompted(line, req) {
+  if (/\b(?:server|hostname|this place|where are we)\b/i.test(clean(req.human_text, 280))) return false;
+  const brand = clean(req.hostname, 96).split(/\s[|\-]\s/)[0] || "";
+  const words = brand.split(/[^A-Za-z0-9']+/).map(w => w.replace(/'s$/i, "")).filter(w => w.length >= 3 && !/^(?:the|and|server|servers|tf2|tfc|game|games|maps?)$/i.test(w));
+  return words.some(w => new RegExp(`(?<![A-Za-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z0-9])`, "i").test(line));
+}
+
+// Whole sentences in German/French ("Mein Freund ist verletzt, ich komme zu ihm!") instead of accented English.
+function mostlyForeign(line) {
+  const words = clean(line, 180).toLowerCase().match(/[a-zäöüßéèàç']+/g) || [];
+  if (words.length < 4) return false;
+  const foreign = new Set(["ich", "ist", "bin", "dir", "dich", "mich", "auf", "dem", "den", "und", "nicht", "hast", "du", "denn", "mehr", "zu", "ihm", "wie", "weit", "sofort", "komme", "weg", "das", "die", "der", "sind", "wir", "habe", "je", "suis", "vous", "nous", "est", "pas", "les", "une", "avec", "pour", "mais", "très"]);
+  const hits = words.filter(w => foreign.has(w)).length;
+  return hits >= 3 && hits / words.length > 0.3;
+}
+
 function copiesExample(line, character) {
   return lib.isNearDuplicate(line, character?.examples || []);
 }
@@ -86,6 +116,9 @@ function validateLine(line, req, ctx) {
   if (!isGroundedGameplayReply(req, intent, line)) reasons.push("not_grounded_in_gameplay_facts");
   if (!knowledge && !lib.matchesChatIntent(intent, line, req.human_text)) reasons.push("irrelevant_to_intent");
   if (interactive && thirdPersonPlayer(line, req.human_name)) reasons.push("talks_about_player_not_to_them");
+  if (namesPlayerUnprompted(line, req)) reasons.push("unprompted_player_name");
+  if (namesServerUnprompted(line, req)) reasons.push("unprompted_server_name");
+  if (mostlyForeign(line)) reasons.push("foreign_language_sentence");
   if (/\b(?:as an ai|language model|i cannot|i can't assist|system prompt)\b/i.test(line)) reasons.push("assistant_voice");
   // Leaked reasoning or stage directions ("so I respond with some folksy humor:").
   if (/\b(?:so i(?:'ll)? (?:respond|reply|say)|i(?:'ll| will) (?:respond|reply) with|in character|as (?:the|a|my) character|my (?:response|reply)|(?:response|reply|answer)\s*:|folksy humor|their question is|the player (?:is|wants|asked))/i.test(line)) reasons.push("meta_narration");

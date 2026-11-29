@@ -124,8 +124,16 @@ function escapeRegex(value) {
 
 // Natural chat casing: sentence starts, the pronoun I, and known names in their real case.
 // Small models often answer all-lowercase when shown casual examples.
+function deShout(s) {
+  const letters = s.replace(/[^A-Za-z]/g, "");
+  const upper = s.replace(/[^A-Z]/g, "").length;
+  if (letters.length > 8 && upper / letters.length > 0.6) return s.toLowerCase();
+  // Two or more consecutive shouted words ("I'M IN THE ZONE") -> lowercase; single emphasis words survive.
+  return s.replace(/\b[A-Z][A-Z']+(?:[\s,!?.-]+[A-Z][A-Z']+)+\b/g, run => run.replace(/[A-Z][A-Z']*/g, w => /^(?:RED|BLU|GG|MVM|TF|OK)$/.test(w) ? w : w.toLowerCase()));
+}
+
 function naturalCase(line, names = []) {
-  let s = String(line || "");
+  let s = deShout(String(line || ""));
   if (!s) return s;
   const all = [...new Set([...names.map(n => clean(n, 48)).filter(n => n.length >= 2), ...PROPER_NOUNS])].sort((a, b) => b.length - a.length);
   for (const name of all) {
@@ -145,6 +153,7 @@ function classifyChatIntent(text) {
   if (/^(?:hi|hello|hey|yo|sup|what'?s up|howdy|hiya|g'?day)[!?. ]*$/.test(value) || /\b(?:how'?s it going|how are (?:you|u|ya)|how r u|how you doing|what'?s up|wassup|wuz+up|sup)\b/.test(value)) return "greeting";
   if (/\b(?:ignor(?:e|ed|ing)|listen(?:ing)?|answer(?:ing)?|respond(?:ing)?)\b/.test(value) && /\b(?:me|what i|what im|what i'?m|saying|said)\b/.test(value)) return "attention_complaint";
   if (/\b(?:medic|heal|healz|healing)\b/.test(value)) return "healing";
+  if (/\b(?:you'?re|youre|your|ur|u r|r u|are (?:you|u))\b.{0,14}\b(?:a\s+)?(?:human|player|person|npc)\b/.test(value)) return "bot_identity";
   if (/\b(?:r\s*u|are (?:you|you guys|you all|y'all)|u)\s+(?:a\s+)?(?:real|alive|botz?|ai)\b|\b(?:you|you guys|you all|y'all)\b.*\b(?:bots?|ai)\b|\b(?:so|guess|suppose|prove)\b.*\b(?:you|u).*(?:botz?|ai)\b|^(?:real|botz?)\??$/.test(value)) return "bot_identity";
   if (/\b(?:custom|costom)\b.*\bweapons?\b|\bweapons?\b.*\b(?:custom|costom)\b/.test(value)) return "custom_weapons";
   if (/\brtv\b|rock\s+the\s+vote/.test(value)) return "map_vote";
@@ -157,6 +166,7 @@ function classifyChatIntent(text) {
   if (/\bhow (?:do|to|can) (?:i|you|u|we)\s+(?:spell|write)\b|\bspell (?:the )?word\b/.test(value)) return "spelling_question";
   if (/\b(?:max(?:imum)?|increase|add|more)\b.*\bbots?\b|\bbots?\b.*\b(?:max(?:imum)?|increase|add|more)\b/.test(value)) return "bot_count_request";
   if (/\b(?:actual|real|any|how many)\s+(?:people|players)\b|\b(?:people|players)\b.*\b(?:here|online|playing)\b|\b(?:game|server) dead\b/.test(value)) return "population_question";
+  if (/\b(?:my )?(?:1st|first) time\b|\bjust started\b|\bnew (?:to|at) (?:this|the game)\b/.test(value)) return "newcomer";
   if (/\b(?:my )?first time\b.*\b(?:play(?:ing)?|game|server|here)\b|\b(?:new|never played)\b.*\b(?:game|server|here)\b/.test(value)) return "newcomer";
   if (/\bhow long\b.*\b(?:you|u)\b.*\b(?:server|here|playing|been)\b|\bwhen did\b.*\b(?:you|u)\b.*\b(?:join|start)\b/.test(value)) return "tenure_question";
   if (/\b(?:how many|what(?:'s| is)|show)\b.*\b(?:points?|score|frags?|kills?)\b|\b(?:points?|score)\b.*\b(?:have|got)\b/.test(value)) return "score_question";

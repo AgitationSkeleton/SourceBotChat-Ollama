@@ -27,3 +27,13 @@ test("speaker prefixes are stripped and casual how-to questions are recognised",
   assert.equal(sanitizeReply("You: What's got you so worked up?"), "What's got you so worked up?");
   assert.equal(classifyChatIntent("how i play tf2 :3"), "how_to_question");
 });
+
+test("bots don't name-drop players or the server, or switch to German sentences", () => {
+  const { validateLine } = require("../validate");
+  const who = require("../persona").resolve({ game: "tf", bot_class: 5 });
+  const ctx = { who, catchphrase: { allowed: false, phrases: [] }, own: [], serverRecent: [], interactive: false };
+  assert.ok(validateLine("We're still running on Example Arcade, folks!", { event: "ambient_chat", game: "tf", hostname: "Example Arcade | TF2" }, ctx).includes("unprompted_server_name"));
+  assert.ok(validateLine("Alex is on fire tonight", { event: "ambient_chat", game: "tf", roster: ["Alex (human, BLU)"] }, ctx).includes("unprompted_player_name"));
+  assert.ok(validateLine("Mein Freund ist verletzt, ich komme zu ihm!", { event: "voice_command", game: "tf", human_name: "jose" }, { ...ctx, interactive: true }).includes("foreign_language_sentence"));
+  assert.deepEqual(validateLine("Ja, I'm coming, mein Freund!", { event: "voice_command", game: "tf", human_name: "jose" }, { ...ctx, interactive: true }), []);
+});
