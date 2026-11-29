@@ -82,9 +82,9 @@ function describe(req) {
   const leader = clean(req.leader_name, 48), leaderScore = num(req.leader_score);
   if (leader && leaderScore !== null) lines.push(`Top of the scoreboard: ${leader} with ${leaderScore}.`);
   // Bots appear by name only so the model doesn't keep talking about "bots".
-  const others = list(req.roster, 8, 60).map(e => e.replace(/\((?:bot)(?:,\s*)?/i, "(").replace(/\(human/i, "(real player").replace(/\s*\(\)/, ""));
+  const others = list(req.roster, 5, 60).map(e => e.replace(/\((?:bot)(?:,\s*)?/i, "(").replace(/\(human/i, "(real player").replace(/\s*\(\)/, ""));
   if (others.length) lines.push(`Other players here: ${others.join("; ")}.`);
-  const events = list(req.events, 5, 110);
+  const events = list(req.events, 3, 110);
   if (events.length) lines.push(`Recent events (newest first): ${events.join(" | ")}.`);
   return lines;
 }

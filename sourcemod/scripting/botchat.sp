@@ -3,7 +3,7 @@
 #include <ripext>
 #include <clientprefs>
 
-#define PLUGIN_VERSION "0.4.1"
+#define PLUGIN_VERSION "0.4.2"
 #define MAX_REPLY 192
 #define MAX_EVENTS 6
 
@@ -90,8 +90,8 @@ public void OnPluginStart()
     g_BotChainMax = CreateConVar("sm_botchat_bot_chain_max", "2", "Maximum bot replies after an ambient opener", 0, true, 0.0, true, 4.0);
     g_BotKillChance = CreateConVar("sm_botchat_bot_kill_chance", "0.12", "Chance to generate bot-versus-bot kill banter", 0, true, 0.0, true, 1.0);
     g_MonsterChance = CreateConVar("sm_botchat_monster_chance", "0.60", "Chance a bot reacts when a monster appears or kills someone", 0, true, 0.0, true, 1.0);
-    g_VoiceChance = CreateConVar("sm_botchat_voice_chance", "0.60", "Chance to answer a human voice command", 0, true, 0.0, true, 1.0);
-    g_VoiceCooldown = CreateConVar("sm_botchat_voice_cooldown", "5.0", "Minimum seconds before one human can trigger another voice-command reply", 0, true, 1.0);
+    g_VoiceChance = CreateConVar("sm_botchat_voice_chance", "0.75", "Chance to answer a human voice command", 0, true, 0.0, true, 1.0);
+    g_VoiceCooldown = CreateConVar("sm_botchat_voice_cooldown", "4.0", "Minimum seconds before one human can trigger another voice-command reply", 0, true, 1.0);
     g_VoiceRadius = CreateConVar("sm_botchat_voice_radius", "900.0", "Maximum distance for a bot to hear and answer a voice command", 0, true, 128.0, true, 4096.0);
     RegConsoleCmd("sm_botchat", Command_BotChat, "sm_botchat [mute|unmute|status|server on|server off]");
     RegAdminCmd("sm_botchat_debug", Command_Debug, ADMFLAG_GENERIC, "Show detected game identity for bots");
@@ -885,7 +885,7 @@ bool CanGenerate()
 
 bool CanGenerateBackground()
 {
-    return CanGenerate() && GetEngineTime() - g_LastHumanActivity >= 25.0;
+    return CanGenerate() && GetEngineTime() - g_LastHumanActivity >= 15.0;
 }
 
 // Big moments (bosses, MvM waves) may interrupt a quiet spell sooner.
@@ -1188,7 +1188,7 @@ public void HTTP_OnComplete(HTTPResponse response, any serial, const char[] erro
     if (!test && !g_Shadow.BoolValue && (StrEqual(g_PendingEvent, "ambient_chat") || StrEqual(g_PendingEvent, "bot_chat")) &&
         g_PendingChainDepth < g_BotChainMax.IntValue && GetRandomFloat(0.0, 1.0) <= g_BotReplyChance.FloatValue) {
         DataPack pack;
-        CreateDataTimer(GetRandomFloat(4.0, 9.0), Timer_BotReply, pack, TIMER_FLAG_NO_MAPCHANGE);
+        CreateDataTimer(GetRandomFloat(3.0, 6.0), Timer_BotReply, pack, TIMER_FLAG_NO_MAPCHANGE);
         pack.WriteCell(g_MapGeneration); pack.WriteCell(serial); pack.WriteCell(g_PendingChainDepth + 1);
         char speakerName[64]; GetClientName(bot, speakerName, sizeof(speakerName));
         pack.WriteString(speakerName); pack.WriteString(reply);

@@ -26,8 +26,8 @@ const activeServers = new Set();
 const lastHumanActivity = new Map();
 const auditPath = process.env.BOTCHAT_AUDIT || path.join(root, "conversation-audit.jsonl");
 const INTERACTIVE = new Set(["player_chat", "voice_command", "admin_test"]);
-const BG_PER_MIN = Number(config.backgroundPerMinute) || 2.4;
-const BG_BURST = Number(config.backgroundBurst) || 5;
+const BG_PER_MIN = Number(config.backgroundPerMinute) || 4;
+const BG_BURST = Number(config.backgroundBurst) || 8;
 
 // Names whose real casing should survive naturalCase: the player, bots in the roster, the leader.
 function namesFor(req) {
@@ -81,8 +81,8 @@ async function generate(req) {
     who, knowledge, catchphrase, topic,
     intent: conversationIntent(req),
     thread: interactive ? memory.thread(id, clean(req.human_name, 64)) : [],
-    others: memory.others(id, botName, interactive ? 3 : 4),
-    own: own.slice(-4)
+    others: memory.others(id, botName, interactive ? 2 : 3),
+    own: own.slice(-3)
   };
   const built = prompt.build(req, ctx);
   const attempts = interactive ? 3 : 2;
@@ -239,7 +239,7 @@ function enqueue(body, isCancelled = () => false) {
     return Promise.resolve("");
   }
   if (playerChat) lastHumanActivity.set(id, Date.now());
-  else if (!interactive && Date.now() - (lastHumanActivity.get(id) || 0) < 12000) {
+  else if (!interactive && Date.now() - (lastHumanActivity.get(id) || 0) < 8000) {
     audit({ type: "background_deferred_for_human", server_id: id, event });
     return Promise.resolve("");
   }
