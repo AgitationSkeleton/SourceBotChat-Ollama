@@ -142,9 +142,13 @@ game server plugin --(loopback HTTP / UDP, shared secret)--> broker (Node) --> O
    (`ripext`).
 2. Compile: `spcomp sourcemod/scripting/botchat.sp`. Copy `botchat.smx` to
    `addons/sourcemod/plugins/`.
-3. Copy `sourcemod/cfg/botchat.cfg` to `cfg/sourcemod/`. Set
-   `sm_botchat_secret` to the broker's secret and `sm_botchat_server_id` to a
-   unique name.
+3. Copy `sourcemod/cfg/botchat.cfg` to `cfg/sourcemod/` and set
+   `sm_botchat_secret` to the broker's secret.
+   - For per-process settings, create `cfg/sourcemod/botchat_<hostport>.cfg`,
+     e.g. `botchat_27015.cfg` with `sm_botchat_server_id "my-server"`,
+     `sm_botchat_enabled "1"` and `sm_botchat_shadow "0"`.
+   - The plugin runs this file after `botchat.cfg` on every map change and
+     reload. That's useful when several server processes share one install.
 4. Start in shadow mode: `sm_botchat_enabled 1`, `sm_botchat_shadow 1`. Lines
    are only logged. Once you're happy, use `sm_botchat_shadow 0` or
    `!botchat server on`.

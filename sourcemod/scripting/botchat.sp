@@ -3,7 +3,7 @@
 #include <ripext>
 #include <clientprefs>
 
-#define PLUGIN_VERSION "0.4.4"
+#define PLUGIN_VERSION "0.4.5"
 #define MAX_REPLY 192
 #define MAX_EVENTS 6
 
@@ -140,6 +140,17 @@ public void OnPluginStart()
 
 public void OnConfigsExecuted()
 {
+    // botchat.cfg is shared by every process using this install and runs after the server's own cfg on
+    // each map change, so per-process settings (server id, enabled, shadow) live in botchat_<hostport>.cfg,
+    // executed here so they always win. Without it, shared defaults silently disable the plugin.
+    ConVar hostport = FindConVar("hostport");
+    int port = hostport == null ? 0 : hostport.IntValue;
+    char instance[PLATFORM_MAX_PATH];
+    Format(instance, sizeof(instance), "cfg/sourcemod/botchat_%d.cfg", port);
+    if (port > 0 && FileExists(instance)) {
+        ServerCommand("exec sourcemod/botchat_%d.cfg", port);
+        ServerExecute();
+    }
     LoadServerState();
     for (int i = 1; i <= MaxClients; i++) CacheBotIdentity(i);
 }
