@@ -37,3 +37,13 @@ test("bots don't name-drop players or the server, or switch to German sentences"
   assert.ok(validateLine("Mein Freund ist verletzt, ich komme zu ihm!", { event: "voice_command", game: "tf", human_name: "jose" }, { ...ctx, interactive: true }).includes("foreign_language_sentence"));
   assert.deepEqual(validateLine("Ja, I'm coming, mein Freund!", { event: "voice_command", game: "tf", human_name: "jose" }, { ...ctx, interactive: true }), []);
 });
+
+test("monster lore only comes from real monster signals, not bot names", () => {
+  const prompt = require("../prompt");
+  const persona = require("../persona");
+  const base = { game: "pf2", map: "ctf_2fort", bot_name: "Doc", bot_class: 5, bot_team: 2 };
+  const build = req => prompt.build(req, { who: persona.resolve(req), topic: { id: "free", text: "Say something." }, catchphrase: { allowed: false, phrases: [] }, others: [], own: [], thread: [] }).user;
+  assert.doesNotMatch(build({ ...base, event: "ambient_chat", events: ["Headful of Eyeballs killed SomeDude with rocketlauncher (5s ago)"] }), /MONOCULUS/);
+  assert.match(build({ ...base, game: "tf", event: "ambient_chat", events: ["MONOCULUS appeared on the map (3s ago)"] }), /MONOCULUS/);
+  assert.match(build({ ...base, game: "tf", event: "monster_appeared", human_text: "monster=Merasmus" }), /Merasmus/);
+});

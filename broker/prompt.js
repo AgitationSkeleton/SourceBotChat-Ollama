@@ -57,7 +57,14 @@ function monsters() {
 function specialContext(req, who) {
   const out = [];
   const data = monsters();
-  const haystack = `${clean(req.event, 48)} ${clean(req.human_text, 280)} ${clean(req.map, 64)} ${Array.isArray(req.events) ? req.events.join(" ") : ""}`.toLowerCase();
+  // Only real monster signals count: the plugin's monster event lines, monster event details, a player
+  // asking about one, or the map. A bot named "Headful of Eyeballs" in a kill line must not summon MONOCULUS.
+  const event = clean(req.event, 48);
+  const monsterLines = (Array.isArray(req.events) ? req.events : [])
+    .filter(e => /monsters loose right now|appeared on the map|was killed by |was defeated|escaped$|escaped \(/i.test(clean(e, 120)));
+  const details = /^monster_|_monster$/.test(event) ? clean(req.human_text, 160) : "";
+  const asked = event === "player_chat" ? clean(req.human_text, 280) : "";
+  const haystack = `${details} ${asked} ${clean(req.map, 64)} ${monsterLines.join(" ")}`.toLowerCase();
   for (const m of Object.values(data.monsters || {})) {
     if (!new RegExp(m.match, "i").test(haystack)) continue;
     out.push(`Monster: ${m.facts}`);

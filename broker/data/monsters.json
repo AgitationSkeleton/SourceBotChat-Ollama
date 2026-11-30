@@ -6,22 +6,28 @@
       "hooks": {}
     },
     "monoculus": {
-      "match": "monoculus|eyeball",
+      "match": "monoculus|eyeball boss",
       "facts": "MONOCULUS: a giant floating eyeball boss that fires eye rockets, teleports around and gets enraged; it is the cursed eye of the Demoman, released by Merasmus.",
-      "hooks": { "demoman": "MONOCULUS is your own lost eye, cursed. Take it personally.", "soldier": "MONOCULUS came from your roommate Merasmus's magic." }
+      "hooks": {
+        "demoman": "MONOCULUS is your own lost eye, cursed. Take it personally.",
+        "soldier": "MONOCULUS came from your roommate Merasmus's magic."
+      }
     },
     "merasmus": {
       "match": "merasmus",
       "facts": "Merasmus the Wizard: a bumbling, theatrical magician who throws spells and bombs, then disguises himself as a prop and hides; find him and hit him.",
-      "hooks": { "soldier": "Merasmus is your old roommate. You owe him rent, or he owes you, depending on who you ask.", "demoman": "Merasmus cursed your eye, the git." }
+      "hooks": {
+        "soldier": "Merasmus is your old roommate. You owe him rent, or he owes you, depending on who you ask.",
+        "demoman": "Merasmus cursed your eye, the git."
+      }
     },
     "skeletons": {
-      "match": "skeleton",
+      "match": "skeletons?\\b|skeleton king",
       "facts": "Spell skeletons: cackling undead that swarm and attack anyone; a Skeleton King is a big boss version.",
       "hooks": {}
     },
     "ghost": {
-      "match": "ghost",
+      "match": "\\ba ghost\\b|halloween ghost",
       "facts": "Halloween ghosts drift around and scare players stiff when they touch them.",
       "hooks": {}
     },
