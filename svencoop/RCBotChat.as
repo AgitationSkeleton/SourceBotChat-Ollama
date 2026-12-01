@@ -6,6 +6,7 @@ bool g_SbcPending = false;
 uint g_SbcRequestId = 0;
 float g_SbcLastPlayerChat = -100.0f;
 float g_SbcPendingSince = 0.0f;
+CScheduledFunction@ g_SbcPollTimer = null;
 
 string SbcOneLine(string value)
 {
@@ -59,6 +60,9 @@ HookReturnCode SbcClientSay(SayParameters@ params)
     CBasePlayer@ human = params.GetPlayer();
     if (human is null || !human.IsConnected() || (human.pev.flags & FL_FAKECLIENT) != 0)
         return HOOK_CONTINUE;
+    // Engine time restarts each map, so a "last chat" stamp ahead of the clock is from the previous map.
+    if (g_Engine.time < g_SbcLastPlayerChat) g_SbcLastPlayerChat = -100.0f;
+    if (g_SbcPending && (g_Engine.time < g_SbcPendingSince || g_Engine.time - g_SbcPendingSince > 20.0f)) g_SbcPending = false;
     if (g_Engine.time - g_SbcLastPlayerChat < SBC_PLAYER_COOLDOWN || g_SbcPending)
         return HOOK_CONTINUE;
 
@@ -78,7 +82,8 @@ HookReturnCode SbcClientSay(SayParameters@ params)
 void SbcPoll()
 {
     if (!g_SbcPending) return;
-    if (g_Engine.time - g_SbcPendingSince > 20.0f)
+    // g_Engine.time restarts every map; a pending stamp from "the future" means a stale request.
+    if (g_Engine.time < g_SbcPendingSince || g_Engine.time - g_SbcPendingSince > 20.0f)
     {
         g_SbcPending = false;
         return;
@@ -107,11 +112,35 @@ void PluginInit()
     g_Module.ScriptInfo.SetAuthor("SourceBotChat");
     g_Module.ScriptInfo.SetContactInfo("Local integration");
     g_Hooks.RegisterHook(Hooks::Player::ClientSay, @SbcClientSay);
-    g_Scheduler.SetInterval("SbcPoll", 0.5f, -1);
+    SbcStartPolling();
     File@ marker = g_FileSystem.OpenFile("scripts/plugins/store/SourceBotChat/adapter_loaded.txt", OpenFile::WRITE);
     if (marker !is null)
     {
         marker.Write("loaded " + string(g_Engine.mapname) + "\n");
+        marker.Close();
+    }
+}
+
+// Sven clears scheduled functions on every map change, and engine time restarts, so the poll
+// must be re-armed and per-map state reset each map. Without this the adapter only worked on
+// the first map after a server start: the poll died, g_SbcPending stuck true, and chat was ignored.
+void SbcStartPolling()
+{
+    if (g_SbcPollTimer !is null) g_Scheduler.RemoveTimer(g_SbcPollTimer);
+    @g_SbcPollTimer = g_Scheduler.SetInterval("SbcPoll", 0.5f, g_Scheduler.REPEAT_INFINITE_TIMES);
+}
+
+void MapInit()
+{
+    g_SbcPending = false;
+    g_SbcPendingSince = 0.0f;
+    g_SbcLastPlayerChat = -100.0f;
+    SbcStartPolling();
+    File@ marker = g_FileSystem.OpenFile("scripts/plugins/store/SourceBotChat/adapter_loaded.txt", OpenFile::WRITE);
+    if (marker !is null)
+    {
+        marker.Write("mapinit " + string(g_Engine.mapname) + "
+");
         marker.Close();
     }
 }
